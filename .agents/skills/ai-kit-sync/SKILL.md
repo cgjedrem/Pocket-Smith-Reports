@@ -36,14 +36,15 @@ Bidirectional weekly sync of AI kit artifacts (agent definitions, skills, workfl
 ### Project side (read-only, except task4 PRs)
 | Path | Artifact type |
 |---|---|
-| `.packages/_base/.apm/agents/*.agent.md` | `agent-def` |
+| `.github/agents/*.agent.md` | `agent-def` — plain-copy consumers (the package `sync.yml` `install_paths.agents`) |
+| `.packages/_base/.apm/agents/*.agent.md` | `agent-def` — vendored APM consumers |
 | `.agents/skills/**` | `skill` — APM-installed location; preferred when the project has an `apm.yml` |
 | `.github/skills/**` | `skill` — legacy hand-synced location; still scanned for unmigrated projects |
-| `.specify/` presets | preset — usually byte-identical to `.packages/_base/.apm/agents/` counterparts |
+| `.specify/` presets | preset — usually byte-identical to the repo's agent-def counterparts |
 | `.specify/workflows/` | `workflow` |
 | `.specify/` extension skills | `skill` |
 
-Preset dedupe rule: when a `.specify/` preset is byte-identical to its `.packages/_base/.apm/agents/` counterpart in the same repo, treat them as one artifact. When they differ, emit a `preset-divergence` item for the pair in addition to any content diff.
+Preset dedupe rule: when a `.specify/` preset is byte-identical to its agent-def counterpart in the same repo (`.github/agents/` for plain-copy consumers, `.packages/_base/.apm/agents/` for vendored ones), treat them as one artifact. When they differ, emit a `preset-divergence` item for the pair in addition to any content diff.
 
 ### ENSO side (canonical — writes allowed ONLY here, and only via the task3 PR branch)
 | Path | Content |

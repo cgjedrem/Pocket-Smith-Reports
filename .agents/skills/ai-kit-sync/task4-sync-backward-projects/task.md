@@ -18,7 +18,7 @@ INTERACTIVE STOP 2 (LAST STEP). Compare merged ENSO canonical against each proje
 
    | ENSO canonical | Project target | Key |
    |---|---|---|
-   | `packages/_base/.apm/agents/<file>` | `.packages/_base/.apm/agents/<file>` AND EVERY preset under `.specify/presets/*/agents/<file>` that already contains that agent file; if no preset contains it, `.packages/_base/.apm/agents/<file>` only | file name |
+   | `packages/_base/.apm/agents/<file>` | the repo's agent-def install path (`.github/agents/<file>` for plain-copy, `.packages/_base/.apm/agents/<file>` for vendored) AND EVERY preset under `.specify/presets/*/agents/<file>` that already contains that agent file; if no preset contains it, the install path only | file name |
    | `skills/<category>/<name>/` | `.github/skills/<name>/` | `<name>` — collision rule: if two canonical skills share `<name>` across categories, do NOT map either; emit a conflict item in the step-3 decision list and let {requesting_user} decide |
    | `workflows/<category>/<name>/` | `.specify/workflows/<name>/` (shape per task1: YAML packs → `workflow.yml` + `overlays/<name>/*.yml`; markdown → `workflow.md` tree) | `<name>` — if the project lacks `.specify/workflows/`, offer `apply-with-adaptation` and record the chosen target path |
 
@@ -29,7 +29,7 @@ INTERACTIVE STOP 2 (LAST STEP). Compare merged ENSO canonical against each proje
 4. Wait for explicit selection. Write NOTHING before it.
 5. For approved items, per affected project repo:
    - Create branch `{sync_branch}` from a freshly fetched project default branch
-   - Apply the ENSO-canonical versions per the mapping table: each agent definition is written byte-identically to `.packages/_base/.apm/agents/<file>` and to EVERY preset under `.specify/presets/*/agents/<file>` that already contains that file (never create the file under new presets). This preserves preset dedupe by construction — every preset that contains the agent file stays byte-identical to `.packages/_base/.apm/agents/`.
+   - Apply the ENSO-canonical versions per the mapping table: each agent definition is written byte-identically to the repo's agent-def install path (`.github/agents/<file>` for plain-copy, `.packages/_base/.apm/agents/<file>` for vendored) and to EVERY preset under `.specify/presets/*/agents/<file>` that already contains that file (never create the file under new presets). This preserves preset dedupe by construction — every preset that contains the agent file stays byte-identical to the repo's agent-def install path.
    - Target-side validation BEFORE committing: every touched `*.agent.md` parses as markdown with valid YAML frontmatter; every touched `SKILL.md` follows skill-creator conventions; every touched workflow file parses as valid YAML
    - Verify the diff touches only approved paths: compare the branch's changed file list against the approved path set for that project
    - On validation or scope failure: abort THAT project's PR (delete its branch, do not open the PR), report which project failed and why, and continue with the remaining projects' PRs

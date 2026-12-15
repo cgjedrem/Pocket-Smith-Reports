@@ -1,8 +1,8 @@
 ---
 name: "speckit-plan"
-description: "Execute the implementation planning workflow using the plan template to generate design artifacts."
-compatibility: "Requires spec-kit project structure with .specify/ directory"
+description: "Generate Spec Kit design artifacts for an active feature. Use for explicit Spec Kit planning, not general investigation, session retrospectives, implementation, provisioning or deployment."
 metadata:
+  compatibility: "Requires spec-kit project structure with .specify/ directory"
   author: "github-spec-kit"
   source: "templates/commands/plan.md"
 ---
@@ -21,7 +21,8 @@ You **MUST** consider the user input before proceeding (if not empty).
 **Check for extension hooks (before planning)**:
 - Check if `.specify/extensions.yml` exists in the project root.
 - If it exists, read it and look for entries under the `hooks.before_plan` key
-- If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
+- If YAML cannot be parsed or is invalid, stop and report the configuration
+  error; do not skip mandatory pre-plan gates.
 - Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
 - For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
   - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
@@ -53,6 +54,15 @@ You **MUST** consider the user input before proceeding (if not empty).
 - If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
 
 ## Outline
+
+0. **Architecture appetite gate**: Before detailed design introduces a new
+   service, durable handoff, pending UI state or recovery subsystem, compare the
+   simplest viable options. Show recurring cost (measured/quoted/assumed),
+   UX changes, failure guarantees, implementation/operating burden and rejected
+   shortcuts. Obtain explicit scope approval for material expansion. Review
+   permission is not infrastructure or deployment permission.
+   Run the shared red-team relevance/evidence gate before locking architecture;
+   apply approved draft fixes rather than diverting every fix into a second doc.
 
 1. **Setup**: Run `.specify/scripts/powershell/setup-plan.ps1 -Json` from repo root and parse JSON for FEATURE_SPEC, IMPL_PLAN, SPECS_DIR, BRANCH. For single quotes in args like "I'm Groot", use escape syntax: e.g 'I'\''m Groot' (or double-quote if possible: "I'm Groot").
 
@@ -108,6 +118,11 @@ Check if `.specify/extensions.yml` exists in the project root.
 ## Completion Report
 
 Command ends after Phase 1 design. Report branch, IMPL_PLAN path, and generated artifacts.
+
+State publication separately: LOCAL/UNPUBLISHED, COMMITTED, PUSHED, UNDER REVIEW,
+or MERGED. A local spec/plan is planning output, not implementation readiness.
+Issue bodies must label unpublished paths; publish canonical revision links
+when authorized. Do not commit/open PR merely because planning completed.
 
 ## Phases
 

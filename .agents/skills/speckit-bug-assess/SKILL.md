@@ -115,6 +115,11 @@ Do not attempt to validate the URL by issuing a preflight `HEAD` (or any other) 
      owner and check mode (automatic/manual). Cover denial/failure, recovery,
      cancellation/release and pending work. Mocks establish reaction to injected
      events, not that an OS or external service emits those events.
+   - When the remediation changes a comparison, equality, parsing or
+     normalisation rule, add preservation rows for the existing semantics the
+     change must not alter: case sensitivity, whitespace trimming, null versus
+     empty, and culture. Pair each row with the input that exercises it; a
+     review finding on a dropped semantic is a matrix gap.
    - For mobile audio interruptions, cover permanent loss with other playback
      active/paused/stopped; transient loss with no music stream; duck/gain; focus
      denial/retry/recovery/warning cleanup; phase transition, retry, pause/resume,

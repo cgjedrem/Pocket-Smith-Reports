@@ -18,11 +18,11 @@ Build the complete forward diff: what exists on the project side (default branch
 
    | Artifact type | Source selector (project default branch) | Canonical target (ENSO) | Match key |
    |---|---|---|---|
-   | `agent-def` | `.packages/_base/.apm/agents/*.agent.md` | `packages/_base/.apm/agents/<file>` | file name |
+   | `agent-def` | `.github/agents/*.agent.md` (plain-copy) or `.packages/_base/.apm/agents/*.agent.md` (vendored) | `packages/_base/.apm/agents/<file>` | file name |
    | `skill` | `.github/skills/<name>/**` | `skills/{category}/<name>/` | `<name>` |
    | `workflow` | `.specify/workflows/<pack>/workflow.yml` + `.specify/workflows/overlays/<pack>/*.yml` (yaml-pack shape), OR `.specify/workflows/<pack>/**/workflow.md` (markdown shape) | `workflows/{category}/<pack-name>/` | `<pack>` name |
    | extension `skill` | `.specify/extensions/<ext>/.specify-dev/extension-skills/<skill>/**` | `skills/{category}/<skill>/` | `<skill>` |
-   | preset | `.specify/presets/<preset-name>/agents/*.agent.md` | none — pairs with the same-named `.packages/_base/.apm/agents/<file>` in the same repo (dedupe/divergence) | file name |
+   | preset | `.specify/presets/<preset-name>/agents/*.agent.md` | none — pairs with the same-named agent-def (`.github/agents/<file>` or `.packages/_base/.apm/agents/<file>`) in the same repo (dedupe/divergence) | file name |
 
    Exclusions — never artifacts, never diffed or synced:
    - `.specify/templates/`, `.specify/memory/`, `.specify/scripts/`, `.specify/assessments/`, `.specify/bugs/`, `.specify/integrations/`
@@ -32,9 +32,9 @@ Build the complete forward diff: what exists on the project side (default branch
    - extension internals outside `.specify-dev/extension-skills/`: `commands/`, `scripts/`, `docs/`, `extension.yml`, README/CHANGELOG/LICENSE
 
    Artifact identity rule: an artifact's identity is `type + match key`, compared across locations by key — never by full path. `.github/skills/foo/` and `skills/<any-category>/foo/` are the SAME artifact. A cross-source name collision (e.g. `.github/skills/foo` vs extension skill `foo` with different content) is emitted as a `conflict` item, not silently merged.
-3. For each `.specify/presets/<preset-name>/agents/*.agent.md` preset file, compare bytes with the same-named `.packages/_base/.apm/agents/<file>` in the same repo:
+3. For each `.specify/presets/<preset-name>/agents/*.agent.md` preset file, compare bytes with the same-named agent file in the same repo (`.github/agents/<file>` for plain-copy consumers, `.packages/_base/.apm/agents/<file>` for vendored):
    - Identical → dedupe: track one artifact, noting both paths.
-   - Different → emit a `preset-divergence` item describing how the preset diverges from its `.packages/_base/.apm/agents/` counterpart.
+   - Different → emit a `preset-divergence` item describing how the preset diverges from its agent-def counterpart.
 4. Read the ENSO canonical state the same way (remote default branch, never a local checkout), restricted to `packages/_base/.apm/agents/`, `skills/`, `workflows/`. Never read `harnesses/openclaw/agents-scaffolding/`.
 5. Diff each project artifact against its ENSO counterpart (and across projects for cross-project conflicts). Emit one diff item per finding:
    - `action: new` — artifact exists in a project but not in ENSO canonical

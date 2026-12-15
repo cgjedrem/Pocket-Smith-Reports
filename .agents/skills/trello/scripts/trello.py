@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Trello CLI for the `trello` agent skill (stdlib only).
 
-API key + token are read from 1Password (`op read`) at runtime and sent in the Authorization
-header. They are never printed, logged or put in URLs. Write commands are dry runs that print a
+API key + token are read from 1Password at runtime (one `op inject` call for both fields) and sent
+in the Authorization header. With TRELLO_OP_CACHE=1 they may be kept briefly in Windows Credential
+Manager. They are never printed, logged or put in URLs. Write commands are dry runs that print a
 plan id; `--yes --plan ID` executes only if the plan is still the one that was previewed.
 """
 from __future__ import annotations
@@ -42,6 +43,17 @@ CARD_URL = "https://trello.com/c/"
 NAME_CAP = 200  # display cap for Trello-sourced names
 PLAN_ID_RE = re.compile(r"[0-9a-f]{16}")
 SECRET_SHAPE = re.compile(r"[\x21\x23-\x26\x28-\x7e]+")  # one line of printable ASCII: no space, no quotes
+OP_KEY_LABEL = "TRELLO_KEY"  # field labels of the op inject template and its output; not secret
+OP_TOKEN_LABEL = "TRELLO_TOKEN"
+CACHE_TARGET = "enso-trello-skill:op-cache"  # Credential Manager target: one slot, tied to the refs
+CACHE_IDLE_S = 15 * 60  # expires this long after the last use
+CACHE_MAX_S = 60 * 60  # hard limit from the 1Password read; use does not extend it
+CACHE_VERSION = 1
+CACHE_COMMENT = "enso-trello-skill: cached 1Password values; trello.py cache clear removes them"
+CRED_TYPE_GENERIC = 1
+CRED_PERSIST_SESSION = 1  # logon session only: not visible to other logons, gone at logoff
+CRED_MAX_BLOB = 2560  # Credential Manager limit (5 * 512 bytes)
+ERROR_NOT_FOUND = 1168
 LINE_BREAKS = "\n\r\x0b\x0c\x85\u2028\u2029"
 
 
@@ -267,20 +279,50 @@ def credential_refs(profile: dict | None) -> tuple[str, str]:
         if not ref.startswith("op://"):
             # Value not echoed: a mis-pasted credential must never reach the output.
             raise CliError(f"1Password ref must start with op:// (value of {len(ref)} characters not shown)")
+        if re.search(r"[{}\x00-\x1f\x7f]", ref):
+            # Braces would break the op inject template.
+            raise CliError(f"1Password ref must not contain braces or control characters (value of {len(ref)} characters not shown)")
     return key_ref, token_ref
 
 
-def read_secret(ref: str, run: Callable = subprocess.run) -> str:
-    """`op read <ref>`; one retry when the desktop-app approval popup times out."""
+def op_template(key_ref: str, token_ref: str) -> str:
+    """Template for one `op inject` call: both refs resolve in one process. Sent on stdin, never argv."""
+    return f"{OP_KEY_LABEL}={{{{ {key_ref} }}}}\n{OP_TOKEN_LABEL}={{{{ {token_ref} }}}}\n"
+
+
+def parse_injected(text: str, key_ref: str, token_ref: str) -> tuple[str, str]:
+    """Key and token from the injected output. A line break inside a value fails the shape check, never truncates."""
+    match = re.fullmatch(rf"{OP_KEY_LABEL}=(.*)\n{OP_TOKEN_LABEL}=(.*)", text.replace("\r\n", "\n").strip(), re.S)
+    if not match:
+        raise CliError("1Password output did not contain both fields (values not shown)")
+    values = []
+    for value, ref in zip(match.groups(), (key_ref, token_ref)):
+        value = value.strip()
+        if not value:
+            raise CliError(f"1Password field {ref} is empty")
+        if not SECRET_SHAPE.fullmatch(value):
+            # A header-injectable or mis-pasted value: report its length only.
+            raise CliError(
+                f"1Password field {ref} must hold one line of printable ASCII without spaces or quotes "
+                f"(value of {len(value)} characters not shown)"
+            )
+        values.append(value)
+    return values[0], values[1]
+
+
+def read_secrets(key_ref: str, token_ref: str, run: Callable | None = None) -> tuple[str, str]:
+    """`op inject` for both refs: one process, one desktop approval. One retry on authorization timeout."""
+    run = run or subprocess.run
+    template = op_template(key_ref, token_ref)
     for attempt in (1, 2):
         try:
             proc = run(
-                ["op", "read", ref],
+                ["op", "inject"],
+                input=template,
                 capture_output=True,
                 text=True,
                 encoding="utf-8",
                 timeout=OP_TIMEOUT_S,
-                stdin=subprocess.DEVNULL,
             )
         except FileNotFoundError:
             raise CliError(
@@ -288,20 +330,10 @@ def read_secret(ref: str, run: Callable = subprocess.run) -> str:
             ) from None
         except subprocess.TimeoutExpired:
             raise CliError(
-                f"`op read` did not answer within {OP_TIMEOUT_S}s; approve the 1Password popup and retry"
+                f"`op inject` did not answer within {OP_TIMEOUT_S}s; approve the 1Password popup and retry"
             ) from None
         if proc.returncode == 0:
-            value = (proc.stdout or "").strip()
-            if not value:
-                raise CliError(f"1Password field {ref} is empty")
-            if not SECRET_SHAPE.fullmatch(value):
-                # A header-injectable or mis-pasted value: report its length only.
-                raise CliError(
-                    f"1Password field {ref} must hold one line of printable ASCII without spaces or quotes "
-                    f"(value of {len(value)} characters not shown)"
-                )
-            remember_secret(value)
-            return value
+            return parse_injected(proc.stdout or "", key_ref, token_ref)
         err = scrub(proc.stderr or "", 300)
         if attempt == 1 and "authorization timeout" in err.lower():
             warn("1Password approval timed out; retrying once (approve the 1Password popup)")
@@ -313,9 +345,202 @@ def read_secret(ref: str, run: Callable = subprocess.run) -> str:
         elif "signed in" in low or "sign in" in low or "no accounts" in low:
             hint = "\nhint: sign in to 1Password and enable Settings > Developer > Integrate with 1Password CLI."
         elif "isn't an item" in low or "could not be found" in low or "not found" in low:
-            hint = "\nhint: check vault, item and field names in the op:// ref."
-        raise CliError(f"op read failed for {ref}: {err or 'no message'}{hint}")
+            hint = "\nhint: check vault, item and field names in the op:// refs."
+        raise CliError(f"1Password read failed ({key_ref}, {token_ref}): {err or 'no message'}{hint}")
     raise CliError("unreachable")  # pragma: no cover
+
+
+# ---------------------------------------------------------------- opt-in credential cache
+
+
+class CacheError(CliError):
+    """Credential store failure. Never carries secret material."""
+
+
+class WindowsCredentialStore:
+    """One Credential Manager generic credential through advapi32 (ctypes, stdlib only)."""
+
+    def __init__(self) -> None:
+        import ctypes
+        from ctypes import wintypes
+
+        class CREDENTIALW(ctypes.Structure):
+            _fields_ = [
+                ("Flags", wintypes.DWORD),
+                ("Type", wintypes.DWORD),
+                ("TargetName", wintypes.LPWSTR),
+                ("Comment", wintypes.LPWSTR),
+                ("LastWritten", wintypes.FILETIME),
+                ("CredentialBlobSize", wintypes.DWORD),
+                ("CredentialBlob", ctypes.POINTER(ctypes.c_ubyte)),
+                ("Persist", wintypes.DWORD),
+                ("AttributeCount", wintypes.DWORD),
+                ("Attributes", ctypes.c_void_p),
+                ("TargetAlias", wintypes.LPWSTR),
+                ("UserName", wintypes.LPWSTR),
+            ]
+
+        advapi = ctypes.WinDLL("advapi32", use_last_error=True)
+        self._ctypes = ctypes
+        self._cred_type = CREDENTIALW
+        self._cred_write = advapi.CredWriteW
+        self._cred_write.argtypes = [ctypes.POINTER(CREDENTIALW), wintypes.DWORD]
+        self._cred_write.restype = wintypes.BOOL
+        self._cred_read = advapi.CredReadW
+        self._cred_read.argtypes = [
+            wintypes.LPCWSTR,
+            wintypes.DWORD,
+            wintypes.DWORD,
+            ctypes.POINTER(ctypes.POINTER(CREDENTIALW)),
+        ]
+        self._cred_read.restype = wintypes.BOOL
+        self._cred_delete = advapi.CredDeleteW
+        self._cred_delete.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD]
+        self._cred_delete.restype = wintypes.BOOL
+        self._cred_free = advapi.CredFree
+        self._cred_free.argtypes = [ctypes.c_void_p]
+        self._cred_free.restype = None
+
+    def read(self, target: str) -> bytes | None:
+        ctypes = self._ctypes
+        pcred = ctypes.POINTER(self._cred_type)()
+        if not self._cred_read(target, CRED_TYPE_GENERIC, 0, ctypes.byref(pcred)):
+            code = ctypes.get_last_error()
+            if code == ERROR_NOT_FOUND:
+                return None
+            raise CacheError(f"Windows Credential Manager read failed (error {code})")
+        try:
+            size = int(pcred.contents.CredentialBlobSize)
+            if not size:
+                return b""
+            address = ctypes.cast(pcred.contents.CredentialBlob, ctypes.c_void_p).value
+            return ctypes.string_at(address, size)
+        finally:
+            self._cred_free(ctypes.cast(pcred, ctypes.c_void_p))
+
+    def write(self, target: str, data: bytes) -> None:
+        ctypes = self._ctypes
+        if len(data) > CRED_MAX_BLOB:
+            raise CacheError("cache entry is larger than the Credential Manager blob limit")
+        blob = (ctypes.c_ubyte * len(data)).from_buffer_copy(data)
+        cred = self._cred_type()
+        cred.Type = CRED_TYPE_GENERIC
+        cred.TargetName = target
+        cred.Comment = CACHE_COMMENT
+        cred.CredentialBlobSize = len(data)
+        cred.CredentialBlob = ctypes.cast(blob, ctypes.POINTER(ctypes.c_ubyte))
+        cred.Persist = CRED_PERSIST_SESSION
+        if not self._cred_write(ctypes.pointer(cred), 0):
+            raise CacheError(f"Windows Credential Manager write failed (error {ctypes.get_last_error()})")
+
+    def delete(self, target: str) -> None:
+        ctypes = self._ctypes
+        if not self._cred_delete(target, CRED_TYPE_GENERIC, 0):
+            code = ctypes.get_last_error()
+            if code != ERROR_NOT_FOUND:
+                raise CacheError(f"Windows Credential Manager delete failed (error {code})")
+
+
+def default_credential_store() -> WindowsCredentialStore | None:
+    """Credential Manager on Windows; None elsewhere, where the cache stays off."""
+    if sys.platform != "win32":
+        return None
+    try:
+        return WindowsCredentialStore()
+    except (OSError, AttributeError) as err:
+        raise CacheError(f"Windows Credential Manager unavailable ({type(err).__name__})") from None
+
+
+def cache_requested(args: argparse.Namespace) -> bool:
+    """Opt-in: TRELLO_OP_CACHE=1 and no --no-cache on this run."""
+    return os.environ.get("TRELLO_OP_CACHE") == "1" and not getattr(args, "no_cache", False)
+
+
+def refs_fingerprint(key_ref: str, token_ref: str) -> str:
+    """Ties a cached pair to the refs it was read with; the refs stay the source of truth."""
+    return hashlib.sha256(f"{key_ref}\n{token_ref}".encode("utf-8")).hexdigest()
+
+
+def _now() -> float:
+    return time.time()
+
+
+def _decode_entry(raw: bytes) -> dict | None:
+    """The cache entry, or None when the bytes are not a version-1 entry."""
+    try:
+        entry = json.loads(raw.decode("utf-8"))
+    except ValueError:
+        return None
+    if not isinstance(entry, dict) or entry.get("v") != CACHE_VERSION:
+        return None
+    if not all(isinstance(entry.get(k), str) for k in ("refs", "key", "token")):
+        return None
+    if not all(isinstance(entry.get(k), (int, float)) for k in ("idle_until", "hard_until")):
+        return None
+    return entry
+
+
+def _encode_entry(entry: dict) -> bytes:
+    return json.dumps(entry, separators=(",", ":")).encode("utf-8")
+
+
+def cache_read(store: Any, fingerprint: str, now: float) -> tuple[str, str] | None:
+    """Cached (key, token) for these refs, else None. A hit extends the idle limit, never the hard limit."""
+    raw = store.read(CACHE_TARGET)
+    if raw is None:
+        return None
+    entry = _decode_entry(raw)
+    if entry is None:
+        store.delete(CACHE_TARGET)
+        return None
+    if entry["refs"] != fingerprint:
+        return None  # another ref set: the next read replaces the slot
+    if now >= min(entry["idle_until"], entry["hard_until"]):
+        store.delete(CACHE_TARGET)
+        return None
+    if not (SECRET_SHAPE.fullmatch(entry["key"]) and SECRET_SHAPE.fullmatch(entry["token"])):
+        store.delete(CACHE_TARGET)
+        return None
+    entry["idle_until"] = min(now + CACHE_IDLE_S, entry["hard_until"])
+    try:
+        store.write(CACHE_TARGET, _encode_entry(entry))
+    except CacheError as err:
+        warn(f"credential cache not refreshed: {err}")
+    return entry["key"], entry["token"]
+
+
+def cache_write(store: Any, fingerprint: str, key: str, token: str, now: float) -> None:
+    store.write(
+        CACHE_TARGET,
+        _encode_entry(
+            {
+                "v": CACHE_VERSION,
+                "refs": fingerprint,
+                "key": key,
+                "token": token,
+                "idle_until": now + CACHE_IDLE_S,
+                "hard_until": now + CACHE_MAX_S,
+            }
+        ),
+    )
+
+
+def cache_status(store: Any, now: float) -> dict:
+    """Expiry only: the values never leave this function."""
+    raw = store.read(CACHE_TARGET)
+    if raw is None:
+        return {"state": "empty"}
+    entry = _decode_entry(raw)
+    if entry is None:
+        return {"state": "unreadable"}
+    left = min(entry["idle_until"], entry["hard_until"]) - now
+    if left <= 0:
+        return {"state": "expired"}
+    return {"state": "valid", "expires_in_s": int(left), "hard_limit_in_s": int(entry["hard_until"] - now)}
+
+
+def cache_clear(store: Any) -> None:
+    store.delete(CACHE_TARGET)
 
 
 # ---------------------------------------------------------------- HTTP client
@@ -459,19 +684,68 @@ class App:
         self._board: dict | None = None
         self._lists: dict[bool, list[dict]] = {}
         self._labels: list[dict] | None = None
+        self._store: Any = None  # set when this run uses the credential cache
 
     @property
     def client(self) -> Client:
         if self._client is None:
             key_ref, token_ref = credential_refs(self.profile)
+            key, token = self.credentials(key_ref, token_ref)
             # Writes stay off until run_plan has verified the plan id.
             self._client = Client(
-                read_secret(key_ref),
-                read_secret(token_ref),
+                key,
+                token,
                 allow_writes=False,
                 verbose=bool(getattr(self.args, "verbose", False)),
             )
         return self._client
+
+    def credentials(self, key_ref: str, token_ref: str) -> tuple[str, str]:
+        if not cache_requested(self.args):
+            return read_secrets(key_ref, token_ref)
+        try:
+            store = default_credential_store()
+        except CacheError as err:
+            warn(f"credential cache not used: {err}")
+            return read_secrets(key_ref, token_ref)
+        if store is None:
+            warn("TRELLO_OP_CACHE=1 ignored: the credential cache needs Windows Credential Manager; reading 1Password each run")
+            return read_secrets(key_ref, token_ref)
+        self._store = store
+        fingerprint = refs_fingerprint(key_ref, token_ref)
+        try:
+            cached = cache_read(store, fingerprint, _now())
+        except CacheError as err:
+            warn(f"credential cache not used: {err}")
+            cached = None
+        if cached is not None:
+            return cached
+        key, token = read_secrets(key_ref, token_ref)
+        try:
+            cache_write(store, fingerprint, key, token, _now())
+        except CacheError as err:
+            warn(f"credential cache not stored: {err}")
+        else:
+            print(
+                f"note: read 1Password once; the values stay cached for {CACHE_IDLE_S // 60} min idle "
+                f"({CACHE_MAX_S // 60} min at most); `cache clear` removes them",
+                file=sys.stderr,
+            )
+        return key, token
+
+    def drop_cache(self) -> None:
+        """After a 401 with cached values: remove them so the next run reads 1Password again."""
+        if self._store is None:
+            return
+        try:
+            cache_clear(self._store)
+        except CacheError as err:
+            warn(f"credential cache not cleared: {err}")
+            return
+        print(
+            "hint: the cached 1Password values were removed; run the command again to read them from 1Password",
+            file=sys.stderr,
+        )
 
     def board_ref(self) -> str:
         ref = self.board_override or (self.profile or {}).get("board")
@@ -1593,6 +1867,40 @@ def _archiver(app: App, card: dict) -> Callable[[], dict]:
     return run
 
 
+class NoApp:
+    """Context for the cache commands: no profile, no client."""
+
+    def __init__(self, args: argparse.Namespace):
+        self.args = args
+
+
+def cmd_cache(app: NoApp) -> int:
+    a = app.args
+    store = default_credential_store()
+    if store is None:
+        out("cache: not available on this platform (Windows Credential Manager only)")
+        return 0
+    if a.action == "clear":
+        cache_clear(store)
+        out("cache: cleared")
+        return 0
+    status = cache_status(store, _now())
+    if a.json:
+        emit_json(status)
+    elif status["state"] == "valid":
+        out(
+            f"cache: valid; idle expiry in {(status['expires_in_s'] + 59) // 60} min, "
+            f"hard limit in {(status['hard_limit_in_s'] + 59) // 60} min (values not shown)"
+        )
+    elif status["state"] == "expired":
+        out("cache: expired; the next run reads 1Password")
+    elif status["state"] == "unreadable":
+        out("cache: unreadable entry; run `cache clear`")
+    else:
+        out("cache: empty")
+    return 0
+
+
 # ---------------------------------------------------------------- CLI
 
 
@@ -1609,6 +1917,7 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--board", default=argparse.SUPPRESS if sub else None, help="board id, shortLink or URL (default: profile board)")
         p.add_argument("--json", action="store_true", default=argparse.SUPPRESS if sub else False, help="machine-readable output")
         p.add_argument("--verbose", "-v", action="store_true", default=argparse.SUPPRESS if sub else False, help="log HTTP method + path to stderr")
+        p.add_argument("--no-cache", action="store_true", default=argparse.SUPPRESS if sub else False, help="read 1Password for this run; neither use nor change the credential cache")
 
     def writes(p: argparse.ArgumentParser) -> None:
         group = p.add_mutually_exclusive_group()
@@ -1629,11 +1938,13 @@ def build_parser() -> argparse.ArgumentParser:
             "  TRELLO_PROFILES_DIR   directory with profile .json files (default: ../profiles)\n"
             "  TRELLO_OP_KEY_REF     op:// ref of the API key (overrides the profile)\n"
             "  TRELLO_OP_TOKEN_REF   op:// ref of the token (overrides the profile)\n"
+            "  TRELLO_OP_CACHE=1     keep the key and token for up to 15 min idle in Windows Credential Manager\n"
             "\nexamples:\n"
             '  trello.py whoami\n'
             '  trello.py search "automatiske" --label "Q4 2026"\n'
             "  trello.py create --spec cards.json                       # dry run: prints the plan and its id\n"
             "  trello.py create --spec cards.json --yes --plan ID       # only after the user approved that plan\n"
+            "  trello.py cache status                                   # expiry only; values are never shown\n"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
         allow_abbrev=False,  # --yes gates writes: no prefix matching
@@ -1641,10 +1952,10 @@ def build_parser() -> argparse.ArgumentParser:
     common(parser, sub=False)
     sub = parser.add_subparsers(dest="command", required=True, metavar="command")
 
-    def add(name: str, func: Callable, help_text: str) -> argparse.ArgumentParser:
+    def add(name: str, func: Callable, help_text: str, uses_app: bool = True) -> argparse.ArgumentParser:
         p = sub.add_parser(name, help=help_text, description=help_text, allow_abbrev=False)
         common(p, sub=True)
-        p.set_defaults(func=func)
+        p.set_defaults(func=func, uses_app=uses_app)
         return p
 
     add("whoami", cmd_whoami, "verify credentials; show user, profile and board access")
@@ -1695,6 +2006,10 @@ def build_parser() -> argparse.ArgumentParser:
     p = add("archive", cmd_archive, "archive cards (never deletes)")
     p.add_argument("cards", nargs="+", metavar="CARD")
     writes(p)
+    p = add("cache", cmd_cache, "show or clear the opt-in credential cache (TRELLO_OP_CACHE=1)", uses_app=False)
+    p.add_argument("action", choices=("status", "clear"), help="status: expiry only; clear: remove the cached 1Password values")
+    p = add("logout", cmd_cache, "clear the credential cache (same as cache clear)", uses_app=False)
+    p.set_defaults(action="clear")
     return parser
 
 
@@ -1712,10 +2027,14 @@ def main(argv: list[str] | None = None, *, client: Client | None = None) -> int:
         )
     if plan and not getattr(args, "yes", False):
         parser.error("--plan is only used together with --yes")
+    app: App | NoApp | None = None
     try:
-        return args.func(App(args, client=client)) or 0
+        app = App(args, client=client) if args.uses_app else NoApp(args)
+        return args.func(app) or 0
     except CliError as err:
         print(f"error: {redact(str(err))}", file=sys.stderr)
+        if isinstance(err, ApiError) and err.status == 401 and isinstance(app, App):
+            app.drop_cache()
         return 1
     except KeyboardInterrupt:
         print("interrupted", file=sys.stderr)

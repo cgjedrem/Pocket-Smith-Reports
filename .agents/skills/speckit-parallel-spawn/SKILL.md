@@ -21,10 +21,14 @@ Parallelism is owned exclusively by `architect` (`create_session` with `agent: "
 | Every child merge conflicts on `tasks.md` checkboxes (observed 2026-11-19, spec 513: 5+ union resolutions, replayed again at every rebase) | All children check boxes in the same shared file | **Scoped to children sharing ONE feature's task list**: such children NEVER edit that tasks.md; each writes `specs/<n>/progress/<child-slug>.md` listing completed task IDs. Parent checks the boxes once at integration. Children running independent pipelines (own spec dir, own tasks.md) keep the normal lifecycle — they create and update their own tasks.md |
 | Parent can't reach a running child mid-flight (observed 2026-11-19, spec 513: write_agent "No agent found") | `read_agent`/`write_agent` take task-agent handles; app session IDs from `create_session` are a different ID space | Kickoffs state "parent will not message mid-flight; report blockers in your FINAL report". Corrections go via the session messaging tool only; if unavailable, relay through the user |
 | Runaway credit burn across N parallel children | Unpinned models inheriting parent Opus or pasting 5KB specs into kickoffs | Pin provider/model routing explicitly when requested (`--provider copilot|ollama`) and enforce `A2A-Compact` pointer-only kickoffs (`<=250` words) |
+| Children lack work the parent just built (observed 2026-11-30, TheAbode: furnishings missing from all 5 UI children) | Worktrees branch from the project default, not the parent's uncommitted/unmerged state | Commit and merge shared prerequisites to the default branch BEFORE `create_session`, or set `base_branch` explicitly; verify in one child that the prerequisite exists |
+
+Soft guidance, not a rule: when several children will touch the same UI files (observed 2026-11-30: five UI slices all edited `index.html`, `README.md`, `test/viewer-ui.test.ts`, causing repeated rebase conflicts), consider serializing them or naming one owner per shared file. Fan out in parallel anyway when the user wants independent review of each slice; merge sequentially and rebase each next branch on main.
 
 ## Provider selection at spawn time (`--provider copilot | ollama`)
 
 - **Default (no explicit provider override):** Omit `kickoff.model` and `kickoff.reasoning_effort` so the child `coordinator` uses its `.agent.md` `model:` priority array (`gpt-6.1-terra` primary with Ollama Cloud fallback, or Ollama primary if the workspace was switched via `switch-model-profile.ps1 -Provider ollama`).
+- **Rate-limit guard:** when the workspace's `model:` array may start with a rate-limited provider, pass an explicit `kickoff.model` instead of relying on the array, and pass an explicit `model` on nested subagent `task` calls too; check `switch-model-profile.ps1 -Provider status` before fan-out. (Observed 2026-12, vitalis spec 005 SL4: an Ollama 429 killed the child silently.)
 - **Explicit `--provider ollama` for a batch/child:** Pass `kickoff.model: "73192633-e8b9-4870-90db-123a98a64cc1/glm-5.3-flash:cloud"` (or the discovered `<ollama_uuid>/glm-5.3-flash:cloud` ID from `switch-provider`) and state `Active provider: ollama` in `Routing:` so the child knows Ollama Cloud is active for the session.
 - **Explicit `--provider copilot` or user-named model:** Pass `kickoff.model: "gpt-6.1-terra"` (or the user's exact named model + effort verbatim). Never silently substitute a user-named model; if rejected, report the exact error and ask the user.
 - **Claude Code fallback (`Frivillig-vite`, `Ungfritid-vite`, or CLI without `create_session`):** Emit ready-to-run `claude --worktree <spec-slug> --agent coordinator` commands per spec with the same pointer-only kickoff file written under `specs/<n>/kickoff.md`.
@@ -107,6 +111,13 @@ than withholding a requested deliverable or assuming broader permission.
   a missing test/source file means a silently dropped commit — restore it
   before pushing. (Observed 2026-11-18: US2's test commit vanished mid-cascade,
   caught only by a tip build failure.)
+- After CI is green, poll once for the Copilot review before merging; if none has arrived, merge and treat any later review as a follow-up. (Observed 2026-12, vitalis PR #22.)
+- Remove merged worktrees right after merge; delete `node_modules` first (`Remove-Item -Recurse -Force node_modules`) because `robocopy /MIR` over it takes minutes.
+- The parent re-runs the gates itself; subagent-reported exit codes and hashes are not independently verified by QA.
+- Shared memory files (`memory.md`, `docs/memory/*`) are parent-owned. Child
+  sessions report durable facts to the parent instead of editing them on their
+  branches; the parent writes them once. (Observed 2026-12-14: four sibling
+  sessions edited `docs/memory/*` on separate branches of one repo.)
 
 ## Stacked-PR stale merge ref
 
@@ -117,7 +128,20 @@ push first (a new commit on the head forces re-evaluation); if that fails,
 close-and-recreate the PR — branch and commits survive; reference the old PR
 in the new body.
 
+## Needs-user stalls and approvals
+
+- Children refuse paraphrased user approvals (seam confirmations, QA-cycle limit raises). Observed 2026-12, spec 005 SL4/SL6b: they stalled until the parent surfaced the question.
+- Every kickoff states: "If you need a user decision (test-seam confirmation, QA cycle limit, authorization), end the turn at once with a FINAL report whose first line is `State: NEEDS_USER` naming the exact question. Do not retry or paraphrase."
+- On `NEEDS_USER`, the parent asks the user verbatim (`ask_user` when available), then either has the user answer inside the child session or, with the user's explicit direct authorization, takes over that bounded work.
+- A parent without `ask_user` or a user-message relay tool must say so and ask in plain chat; it never marks a child approval as given.
+- Observed 2026-12, issue #16: a coordinator stalled twice at the seam gate on a small single-seam fix. For bounded single-seam work whose approach the user already approved, the parent runs the specialist and read-only QA subagents directly instead of spawning a coordinator.
+
 ## Verify after kickoff
+
+- Read each child's first `session.model_change` in its `events.jsonl`
+  (`source: "agent"` = the agent frontmatter overrode `kickoff.model`) and its
+  `get_session` branch; tell the user agent, model and branch in one line.
+  Never report a model or branch that was not read.
 
 - Each child's first turn should acknowledge its assigned spec number and seam
   ownership. A child planning with the wrong number = kickoff failure; correct
