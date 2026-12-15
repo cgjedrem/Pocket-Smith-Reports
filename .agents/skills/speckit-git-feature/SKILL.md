@@ -79,6 +79,11 @@ Run the appropriate script based on your platform:
 - The JSON output will contain `BRANCH_NAME` and `FEATURE_NUM`
 - Do not manually expand `branch_template`; the script reads the git extension config and applies it consistently
 
+**App-managed worktrees**: when the session context indicates an app-managed worktree or session branch (e.g. a Copilot workspace with a dedicated branch already assigned), the harness owns the branch lifecycle — never create or switch branches.
+- **PowerShell**: add `-NoBranch`, e.g. `.specify/extensions/git/scripts/powershell/create-new-feature-branch.ps1 -Json -NoBranch -ShortName "<short-name>" "<feature description>"`. Computes `BRANCH_NAME`/`FEATURE_NUM` only (numbering still fetches remotes); the JSON adds `"DRY_RUN": true` — expected.
+- **Bash**: the twin has **no** `--no-branch` flag, and unknown flags are not rejected — they join the feature description and the branch is still created. Use `--dry-run` instead (same no-checkout result; it skips `git fetch` but still queries live remote heads via `git ls-remote`).
+- Record the deviation in the spec's `**Feature Branch**` header: session branch name plus `(app-managed worktree; branch creation skipped, numbering applied)`.
+
 ## Graceful Degradation
 
 If Git is not installed or the current directory is not a Git repository:

@@ -54,6 +54,14 @@ You **MUST** consider the user input before proceeding (if not empty).
 
 ## Outline
 
+**Draft lifecycle**: Newly created and active unreviewed feature files are
+editable drafts. Apply approved clarification/review fixes in place and append
+a dated change entry with finding/decision references. Commits alone do not
+freeze a draft. Explicitly reviewed/frozen baselines and archives require a
+versioned amendment or superseding revision, preserving the original evidence.
+Do not silently supersede user decisions. Re-run checks invalidated by changes.
+Label local artifacts UNPUBLISHED in handoffs and issue references.
+
 The text the user typed after `/speckit-specify` in the triggering message **is** the feature description. Assume you always have it available in this conversation even if `$ARGUMENTS` appears literally below. Do not ask the user to repeat it unless they provided an empty command.
 
 Given that feature description, do this:
