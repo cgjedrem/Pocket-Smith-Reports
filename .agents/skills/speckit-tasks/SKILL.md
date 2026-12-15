@@ -1,8 +1,8 @@
 ---
 name: "speckit-tasks"
-description: "Generate an actionable, dependency-ordered tasks.md for the feature based on available design artifacts."
-compatibility: "Requires spec-kit project structure with .specify/ directory"
+description: "Generate dependency-ordered Spec Kit tasks from reviewed design artifacts. Use for explicit task generation, not backlog grooming, session retrospectives, implementation or deployment."
 metadata:
+  compatibility: "Requires spec-kit project structure with .specify/ directory"
   author: "github-spec-kit"
   source: "templates/commands/tasks.md"
 ---
@@ -21,7 +21,8 @@ You **MUST** consider the user input before proceeding (if not empty).
 **Check for extension hooks (before tasks generation)**:
 - Check if `.specify/extensions.yml` exists in the project root.
 - If it exists, read it and look for entries under the `hooks.before_tasks` key
-- If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
+- If YAML cannot be parsed or is invalid, stop and report the configuration
+  error; do not skip mandatory review gates.
 - Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
 - For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
   - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
@@ -72,6 +73,7 @@ You **MUST** consider the user input before proceeding (if not empty).
    - Generate dependency graph showing user story completion order
    - Create parallel execution examples per user story
    - Validate task completeness (each user story has all needed tasks, independently testable)
+   - If the spec/plan adds, removes, or renames a solution (`.sln`) or top-level deployable component: include a task to update `.specify/memory/constitution.md` scope/solution references
 
 4. **Generate tasks.md**: Use TASKS_TEMPLATE_CONTENT (from the JSON output above) as the structure. For compatibility with older setup scripts that omit TASKS_TEMPLATE_CONTENT, read TASKS_TEMPLATE instead. Fill with:
    - Correct feature name from plan.md

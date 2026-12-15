@@ -41,8 +41,10 @@ Once resolved, set `BUG_SLUG` and `BUG_DIR = .specify/bugs/<BUG_SLUG>`, and brie
 
 ## Prerequisites
 
+Red-first mode (see the section at the end) is a separate branch with its own prerequisites; everything in this section and in Execution applies to normal mode only.
+
 - `BUG_DIR/assessment.md` MUST exist.
-- `BUG_DIR/fix.md` MUST exist. If not, stop and instruct the user to run `/speckit-bug-fix` first.
+- `BUG_DIR/fix.md` MUST exist. If not, stop and instruct the user to run `/speckit-bug-fix` first (or use red-first mode when the brief requires a failing test before the fix).
 - If `BUG_DIR/test.md` already exists, ask the user whether to overwrite it (interactive mode) or refuse (automated mode).
 - Read both `assessment.md` and `fix.md` in full so you know:
   - The original symptom and reproduction steps (from `assessment.md`).
@@ -161,9 +163,21 @@ Once resolved, set `BUG_SLUG` and `BUG_DIR = .specify/bugs/<BUG_SLUG>`, and brie
      Require new evidence before a second patch; after two failed attempts
      stop and reassess root cause rather than propose another speculative fix.
 
+## Red-first mode
+
+Use when the brief requires a failing test before any fix, or `mode=red` is passed, and `BUG_DIR/fix.md` does not exist yet. It replaces the normal slug resolution, prerequisites, Execution and report; do not run them.
+
+- **Slug**: explicit input, else the slug from `/speckit-bug-assess` in the conversation, else the single `.specify/bugs/*/assessment.md` on disk, else ask (interactive) or stop (automated). Never resolve through `fix.md`.
+- **Prerequisites**: `BUG_DIR/assessment.md` MUST exist. `fix.md` is not read. If `BUG_DIR/test-red.md` already exists, ask before overwriting (interactive) or refuse (automated).
+
+1. Write the failing regression tests named by the assessment's **Tests to add or update**. This is the only permitted change outside `BUG_DIR`; touch test files only, never production code.
+2. Run them and confirm they fail for the reason the assessment predicts. A compile error or an unrelated failure is not a red result: fix the test and rerun.
+3. Write `BUG_DIR/test-red.md`: failing test names, command, quoted failure output, bound to the revision and diff identity.
+4. Stop and report the slug, the path to `test-red.md` and the next step, `/speckit-bug-fix slug=<BUG_SLUG>`. After the fix, run this skill in normal mode; its `test.md` must cite `test-red.md` as the pre-fix baseline.
+
 ## Guardrails
 
-- This command MUST NOT modify source code. It only runs checks and writes inside `.specify/bugs/<slug>/`.
+- Outside red-first mode this command MUST NOT modify source code. It only runs checks and writes inside `.specify/bugs/<slug>/`. In red-first mode the only exception is the regression test files from step 1.
 - Never overwrite an existing `test.md` without confirmation.
 - Never mark a fix as `verified` when the required reproduction was not exercised:
   use `BLOCKED` or `INCONCLUSIVE` with the reason and runtime owner.

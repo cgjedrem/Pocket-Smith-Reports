@@ -6,7 +6,7 @@ dependencies:
 - repo_url: enso-dev-beep/enso-skills-and-scripts
   name: pocket-smith-reports-ai-kit
   host: github.com
-  resolved_commit: d5a7422dae91479b49bef3810ce13dc2e85cd172
+  resolved_commit: 5ef1896c4445ea6420987c557cc27ed23f684707
   version: 2.0.0
   virtual_path: packages/pocket-smith-reports
   is_virtual: true
@@ -24,19 +24,19 @@ dependencies:
   - .github/agents/tasker.agent.md
   deployed_file_hashes:
     .agents/skills/mega-recommendations/SKILL.md: sha256:344980213a3bbdea9619720d8519d1a5ec0d32a0db080bfd0b52f423dece1fc7
-    .github/agents/architect.agent.md: sha256:22a495a1aae1c96e8d8d39fcd31ecbe1785ab773d922471936612638178a5b18
-    .github/agents/backend-dev.agent.md: sha256:7ca0c60901e53b5aac9e9bc2252755cdeb825e19ef54c6de0de190fe19927b3a
-    .github/agents/code-explorer.agent.md: sha256:1f88f86e6c2a16c5cd0fb30d479662769bbc736be9bac0759a6034834bbff0a2
-    .github/agents/coordinator.agent.md: sha256:6b94ca9968124cba65d6055f6e6a83935275ad4ac34f0b615c95e8fcbebb2263
-    .github/agents/editor.agent.md: sha256:244ac38622e20f07ab3a07fa17b427dc9756c3a3b81b07da3b76715dd7669fa5
-    .github/agents/frontend-dev.agent.md: sha256:0ef68e20601b0fe95ad465958c208243ce525339f35983c9c45f981443dd637e
-    .github/agents/qa-reviewer.agent.md: sha256:ea4ca0d295ba0504d33bc1291324ef6a087c22893e389f3c13083ce907e7756a
-    .github/agents/tasker.agent.md: sha256:18cf07cc647f5554c5f650ba9ecaa682b55268cf17e30bc8b05e94466ffa27dd
-  content_hash: sha256:5e98af31c39e8fbf07af7e120431812f448d23f5fa86ba76c50dc9d05e1b0735
+    .github/agents/architect.agent.md: sha256:10ae8d7404a8ec08665caa9d51262fbb8d7c5366294b2b26aef1dbd9a3c2f9dc
+    .github/agents/backend-dev.agent.md: sha256:212c7206c4de3d90e8992789e715e04e26aa423786c3f2b8432167ce65d11f4c
+    .github/agents/code-explorer.agent.md: sha256:c1b11e44fc96d80aff2d91fc6bb8080e1e906de8a8bf89883147ac184ecff484
+    .github/agents/coordinator.agent.md: sha256:c2354e9bd7d011b349e177c818c9940906b21b5b7bfd9912fbdc1bfd06f5b61c
+    .github/agents/editor.agent.md: sha256:e449213ff134f3f48812a394e70aed8879e37032533c84bd8f7b4b20d6a210e2
+    .github/agents/frontend-dev.agent.md: sha256:4e7ac2467d90ceea2498a6e7769a48daa24df8a78489341ac57306fe0c081193
+    .github/agents/qa-reviewer.agent.md: sha256:598e1ed256c6d5fb7ab789b52d95513ecfdd02853afc150ec687ade59f684a57
+    .github/agents/tasker.agent.md: sha256:f51103433d717c4737da09b0bb4bbf9c9e78ac79074f3d1a6367fa58214d5bab
+  content_hash: sha256:7940f4da4dd4c2983da12b369079f245a2aabcda453f718f5c47556f84be3044
 - repo_url: enso-dev-beep/enso-skills-and-scripts
   name: enso-fullstack-skills
   host: github.com
-  resolved_commit: d5a7422dae91479b49bef3810ce13dc2e85cd172
+  resolved_commit: 5ef1896c4445ea6420987c557cc27ed23f684707
   version: 1.0.0
   virtual_path: packages/_fullstack-skills
   is_virtual: true
@@ -55,7 +55,7 @@ dependencies:
 - repo_url: enso-dev-beep/enso-skills-and-scripts
   name: enso-core-skills
   host: github.com
-  resolved_commit: d5a7422dae91479b49bef3810ce13dc2e85cd172
+  resolved_commit: 5ef1896c4445ea6420987c557cc27ed23f684707
   version: 1.0.0
   virtual_path: packages/_core-skills
   is_virtual: true
@@ -256,12 +256,12 @@ dependencies:
     .agents/skills/adr-writer/SKILL.md: sha256:2fa73e304cf8c79350951f1eb03a326faad22a0b8d78033087f3046b63252723
     .agents/skills/adr-writer/references/adr-guide.md: sha256:268075bec9aaf9a6c9f2ff8fa29db64ebdbdc25efa8ecd8899eaaa0bc66cc58f
     .agents/skills/agent-iteration-loop/SKILL.md: sha256:ee5c8e94c2ed527cb9be4dbd2adf5b60720642d8026c7eace8fc8109ab9c30c1
-    .agents/skills/ai-kit-sync/SKILL.md: sha256:dfee7c0906a6d4077624866d1d0f2d23a07658bee89262db4f23098e97d240af
+    .agents/skills/ai-kit-sync/SKILL.md: sha256:47bac968cd7bd76ca8b6cd0612c26a6eb04c27a9e36ba93c009d8cd78dae3abc
     .agents/skills/ai-kit-sync/task0-gate-open-sync-prs/task.md: sha256:a18fae26be5cba8d9b7a9fc7ff3378e593167eaa55b802656838a4bea619a0fe
-    .agents/skills/ai-kit-sync/task1-scan-projects-forward/task.md: sha256:47922f91ff202ed0c4e50499989e5e806fd6e18c4eb52b334cb98c9f01d39c25
+    .agents/skills/ai-kit-sync/task1-scan-projects-forward/task.md: sha256:03c1a010aec1b6d5209ff42558ffb4c6d1a80da184c97960174672bea387b262
     .agents/skills/ai-kit-sync/task2-plan-forward-changes/task.md: sha256:aca1c3dc2ef02aa7264c943b87778781cb8d96bc7211d740ea00e6253b8bdb1e
     .agents/skills/ai-kit-sync/task3-apply-forward-changes/task.md: sha256:6cf3bc57a2cc1e25af8cdb52ad05920cb8f35ea1406e8d039c982403b09a8075
-    .agents/skills/ai-kit-sync/task4-sync-backward-projects/task.md: sha256:d066fb2d6eaf7f624d5279441257cccfd6b73650e26ea7a034323b965b3a4e1e
+    .agents/skills/ai-kit-sync/task4-sync-backward-projects/task.md: sha256:3a99f039b5d16ee61068a917b5157b246d21b0974dc8c508532d53e9f1e90319
     .agents/skills/caveman-review/SKILL.md: sha256:a7e705e766ae816ce7a4e83ba34132cbd778f7632e420ed06c3afca3166bc043
     .agents/skills/caveman/SKILL.md: sha256:d3b553d15b843a2464486d6a403ebf9534b29e6ed657e41e1d63b5b23b0ca1fc
     .agents/skills/code-review/SKILL.md: sha256:74d9a7c24a82ceeb7d8f42b642087e11771bd3c59732a56c033a5120d2797a4f
@@ -304,9 +304,9 @@ dependencies:
     .agents/skills/speckit-brownfield-migrate/SKILL.md: sha256:a35a0220e80d6cd54ea2278aa1031d908007a0ad0ed68b6ba8537e03c773970b
     .agents/skills/speckit-brownfield-scan/SKILL.md: sha256:38dc4c53f48f56638cc2f16a8a87742d661274a3c49ca28c2150f7dcc65ef8fe
     .agents/skills/speckit-brownfield-validate/SKILL.md: sha256:21066ba916e739266bfd118292d577ea738ecb63b26999745b0ae823df261a6b
-    .agents/skills/speckit-bug-assess/SKILL.md: sha256:e235546fa49936871a379e96b98133feba55ef45eceb5b10fb8335cc3672f785
+    .agents/skills/speckit-bug-assess/SKILL.md: sha256:0a4776ea03896ba41802ee05b056e412cb414cef1f255ba552e29210412a9fd0
     .agents/skills/speckit-bug-fix/SKILL.md: sha256:0904c18e577ee76e3df83c389cb723eda2339884de21538317638be1df7ecaff
-    .agents/skills/speckit-bug-test/SKILL.md: sha256:b54b42b41e9d595d6cdb4577d0a527cf3502e79512b24aa5c3f0f2d5b6d09497
+    .agents/skills/speckit-bug-test/SKILL.md: sha256:eb2fe7348ffcc42f520c3dca65454811f8d165ed4d2da8d61099db52052f2800
     .agents/skills/speckit-bugfix-patch/SKILL.md: sha256:5d96510d2ecf2ebe1e5f8738b056d52b2d8a4aec8a39cb0dacab4d6b6cb4ebf0
     .agents/skills/speckit-bugfix-report/SKILL.md: sha256:8ae59ebeec79b4123586f3c3b6c9e9800ac6ce1de4aa0a04fab58bf2cce6fa01
     .agents/skills/speckit-bugfix-switch/SKILL.md: sha256:b09b38dabd1f89422cd01c08dd12b2564bca4607accee576139e2d1bc01efb16
@@ -322,25 +322,25 @@ dependencies:
     .agents/skills/speckit-constitution/SKILL.md: sha256:116c2ded68cccd1bfedb31caf7628f1d16e7b979b9c6c54b39e6645773f04ca4
     .agents/skills/speckit-converge/SKILL.md: sha256:004d3e7d7c2cccfb2130e0e49e23d61df3735045b51b193c83f010171cb09f96
     .agents/skills/speckit-git-commit/SKILL.md: sha256:4e340db49934da676d17cc8ffd44b81ea9f045f862f29c59966ad05e6bdae05a
-    .agents/skills/speckit-git-feature/SKILL.md: sha256:3d8f625e7143982a37f2dc1be2785b5e6a76b5b730f2d83a0bc537ad8c6bca7b
+    .agents/skills/speckit-git-feature/SKILL.md: sha256:84025f8388ee586ebe1ba1374b534d9baa7d8771d7ded6ff73ba363003c3ba4c
     .agents/skills/speckit-git-initialize/SKILL.md: sha256:79ad01501c145005aa3305b729ac9e16882abeee0e7ecf9653dc816ffb7248d8
     .agents/skills/speckit-git-remote/SKILL.md: sha256:b7a9106fffa104718e95ff4a5fcf90aa4439001b1f233a3c5ea9ce6d64fa527f
     .agents/skills/speckit-git-validate/SKILL.md: sha256:3aabdd2dd18c120235c5c52ec5f3c90d09e317c6307c0faae8ef381a3487d045
-    .agents/skills/speckit-implement/SKILL.md: sha256:caa81d0308ab0070d7b919df6b40b3f38ef78f5880e86329b55c8eb81359d889
-    .agents/skills/speckit-parallel-spawn/SKILL.md: sha256:4f22259cb16e5c668f6b08e84082601d29fba3a71f797607cb410a77777fdd44
+    .agents/skills/speckit-implement/SKILL.md: sha256:28b5c7d15975e4a940b81d26d620a1bd982e9a6fcb4ada2770c9047c5d92173b
+    .agents/skills/speckit-parallel-spawn/SKILL.md: sha256:fc40d3c79682daf44193a6820aa3068cf0237e5516342b211043684934ada0fc
     .agents/skills/speckit-plan-review-gate-check/SKILL.md: sha256:75b572459b062408a344c5e93f0a317e9442ee42572ae1ad0906f815665c7061
-    .agents/skills/speckit-plan/SKILL.md: sha256:c3b211b6eae866a9fb8ad486a3dfbf336bd7d593ea3e5fda2db47280709e4c52
+    .agents/skills/speckit-plan/SKILL.md: sha256:bcf0cb60fa6641e1a0e3705effc9000bf2e89d8baeb41d8b227ca3894c0428c1
     .agents/skills/speckit-red-team-gate/SKILL.md: sha256:3a683788b4c485a9b2bf9f995930b64237ff4dc199c4076bf8efe39af1ffed96
     .agents/skills/speckit-red-team-run/SKILL.md: sha256:cdad6ab3724436fe33cb0c26cdea1006a715e3800bafba6a26c10df6af69ba25
-    .agents/skills/speckit-specify/SKILL.md: sha256:df76dca1d0c53f392e42464bdb81eedf4162fa179ccd12b5823eb3d61e7b27a8
-    .agents/skills/speckit-tasks/SKILL.md: sha256:b6e3808c91e9008608e377372f7a7c3cfeb077f77d5877167a8b176cae3ba138
+    .agents/skills/speckit-specify/SKILL.md: sha256:7db3f8e658918398199fc764284e9d4f012b2fdd19fd7bf24efbeef0a5da1415
+    .agents/skills/speckit-tasks/SKILL.md: sha256:a6d50950ef25bff9e157751f368bf5da46b4ed5d73d49981bc987cb67a07a029
     .agents/skills/speckit-taskstoissues/SKILL.md: sha256:b311b52c6168803ad62119fe2a2e8bee593926cf1e0002340c7f8e5ee585d113
     .agents/skills/speckit-trace-build/SKILL.md: sha256:be5a69ddadb3acec618e2a2e3dcef333ca9e724d9d804b621951df2f23ab0d17
     .agents/skills/speckit-trace-gaps/SKILL.md: sha256:42dd012dd6017c226f48124d9fd39f25e91f3ffe2b3c982424bc37b38577371c
     .agents/skills/speckit-trace-orphans/SKILL.md: sha256:515b6eee4dad92a128404be5f35285d62e1083fff01187b9f703f8b3e478d710
     .agents/skills/speckit-trace-report/SKILL.md: sha256:54335f2206f58d06e5753e2fb56d01959778335765e614b30d9478686760aa85
     .agents/skills/sunday-review/SKILL.md: sha256:150fa1b0e34b4f5fea9df40a8166361e2c59dae6467dd7c7435ea887459eeb05
-    .agents/skills/switch-provider/SKILL.md: sha256:1ab72a1884d4e175eb2a9cf488661d043c0610543ddc811c08497efaccbb179f
+    .agents/skills/switch-provider/SKILL.md: sha256:d26bbc02e9a28612d3302c5ad8eaa7a886fae142076f42fd6fc9804167565979
     .agents/skills/switch-provider/scripts/switch-model-profile.ps1: sha256:c53095ef09553c22ef0108054d5d1bb3c738a468671fe8e17b6ac86221b851d5
     .agents/skills/task-board-scan/SKILL.md: sha256:5dbe5c636ba825726bedcdc968f750f11111a7193604a8272a3a9a432ddf9888
     .agents/skills/task-creation/SKILL.md: sha256:f6a72ccaa3b4efbe8490502ebe4d3e37faada9632692bbd23954d94fe0098266
@@ -352,14 +352,14 @@ dependencies:
     .agents/skills/tdd/mocking.md: sha256:3ceb807fdf4a47d6a93d4d9a891e5ba6d362a6247bd08adc451feebfc17361ef
     .agents/skills/tdd/tests.md: sha256:859f9e592c188fda4fc7277dd180e4ce9c7a2e13f6efe1f6f29eccc9d28c106a
     .agents/skills/testing-strategy/SKILL.md: sha256:46dd43f4846b20985b42d183644cec65a2fa0410ef72bad1456267dc701356f9
-    .agents/skills/trello/SKILL.md: sha256:cfb48aaa946d98edc84b3f1ef6f0b49fc318ea53ad07adce279244c3c944cd85
+    .agents/skills/trello/SKILL.md: sha256:b801f06d690baf532ffb2070f2876f0303f14c17862438555a5f8f51571337e4
     .agents/skills/trello/profiles/frivillighet.json: sha256:9098370062cec0a850e5e90751d25dbddd1124af8826a65dd8132aa6cf8ab635
-    .agents/skills/trello/scripts/trello.py: sha256:93972bf26b4792d52e265e68bb873bad7e79585ff8937a0e9e1968aa52c51ddd
+    .agents/skills/trello/scripts/trello.py: sha256:c3f02e3c78fc0a95d20548e03d9c22390e2c8fa9ec94af9aa6975f2d5e81bba4
     .agents/skills/triage/AGENT-BRIEF.md: sha256:5b78d347cc53f6bcf7b875106005ccf5315055fa4cf75eb28d41e96ee426d27b
     .agents/skills/triage/OUT-OF-SCOPE.md: sha256:2526f998fd7ca5e956d3f6f234bcc2431a5971ee769f1148ddc60b92f04d5914
     .agents/skills/triage/SKILL.md: sha256:d45827c299c021f77b0f146fefa3ee679b13f99e9a2ffdf48e8de2347adeefe1
     .agents/skills/triage/agents/openai.yaml: sha256:2e683717720cf456d165d0bb1a68bb600d0b6a8ccb61841c172e50d26f95351c
-  content_hash: sha256:281d24ef1dd01c8cac846b0be6711d7222a7cbb47d801304ecf0e41098a8717e
+  content_hash: sha256:736ff74e5ab7a14e4f84265efc9de7c8d14a0ade55f1141a936414a8ff2742d3
 deployments:
 - kind: project-relative
   target: copilot
@@ -423,7 +423,7 @@ deployments:
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: sha256:dfee7c0906a6d4077624866d1d0f2d23a07658bee89262db4f23098e97d240af
+  content_hash: sha256:47bac968cd7bd76ca8b6cd0612c26a6eb04c27a9e36ba93c009d8cd78dae3abc
 - kind: project-relative
   target: copilot
   value: .agents/skills/ai-kit-sync/task0-gate-open-sync-prs/task.md
@@ -441,7 +441,7 @@ deployments:
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: sha256:47922f91ff202ed0c4e50499989e5e806fd6e18c4eb52b334cb98c9f01d39c25
+  content_hash: sha256:03c1a010aec1b6d5209ff42558ffb4c6d1a80da184c97960174672bea387b262
 - kind: project-relative
   target: copilot
   value: .agents/skills/ai-kit-sync/task2-plan-forward-changes/task.md
@@ -468,7 +468,7 @@ deployments:
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: sha256:d066fb2d6eaf7f624d5279441257cccfd6b73650e26ea7a034323b965b3a4e1e
+  content_hash: sha256:3a99f039b5d16ee61068a917b5157b246d21b0974dc8c508532d53e9f1e90319
 - kind: project-relative
   target: copilot
   value: .agents/skills/api-design
@@ -1224,7 +1224,7 @@ deployments:
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: sha256:e235546fa49936871a379e96b98133feba55ef45eceb5b10fb8335cc3672f785
+  content_hash: sha256:0a4776ea03896ba41802ee05b056e412cb414cef1f255ba552e29210412a9fd0
 - kind: project-relative
   target: copilot
   value: .agents/skills/speckit-bug-fix
@@ -1260,7 +1260,7 @@ deployments:
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: sha256:b54b42b41e9d595d6cdb4577d0a527cf3502e79512b24aa5c3f0f2d5b6d09497
+  content_hash: sha256:eb2fe7348ffcc42f520c3dca65454811f8d165ed4d2da8d61099db52052f2800
 - kind: project-relative
   target: copilot
   value: .agents/skills/speckit-bugfix-patch
@@ -1548,7 +1548,7 @@ deployments:
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: sha256:3d8f625e7143982a37f2dc1be2785b5e6a76b5b730f2d83a0bc537ad8c6bca7b
+  content_hash: sha256:84025f8388ee586ebe1ba1374b534d9baa7d8771d7ded6ff73ba363003c3ba4c
 - kind: project-relative
   target: copilot
   value: .agents/skills/speckit-git-initialize
@@ -1620,7 +1620,7 @@ deployments:
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: sha256:caa81d0308ab0070d7b919df6b40b3f38ef78f5880e86329b55c8eb81359d889
+  content_hash: sha256:28b5c7d15975e4a940b81d26d620a1bd982e9a6fcb4ada2770c9047c5d92173b
 - kind: project-relative
   target: copilot
   value: .agents/skills/speckit-parallel-spawn
@@ -1638,7 +1638,7 @@ deployments:
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: sha256:4f22259cb16e5c668f6b08e84082601d29fba3a71f797607cb410a77777fdd44
+  content_hash: sha256:fc40d3c79682daf44193a6820aa3068cf0237e5516342b211043684934ada0fc
 - kind: project-relative
   target: copilot
   value: .agents/skills/speckit-plan
@@ -1674,7 +1674,7 @@ deployments:
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: sha256:c3b211b6eae866a9fb8ad486a3dfbf336bd7d593ea3e5fda2db47280709e4c52
+  content_hash: sha256:bcf0cb60fa6641e1a0e3705effc9000bf2e89d8baeb41d8b227ca3894c0428c1
 - kind: project-relative
   target: copilot
   value: .agents/skills/speckit-red-team-gate
@@ -1728,7 +1728,7 @@ deployments:
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: sha256:df76dca1d0c53f392e42464bdb81eedf4162fa179ccd12b5823eb3d61e7b27a8
+  content_hash: sha256:7db3f8e658918398199fc764284e9d4f012b2fdd19fd7bf24efbeef0a5da1415
 - kind: project-relative
   target: copilot
   value: .agents/skills/speckit-tasks
@@ -1746,7 +1746,7 @@ deployments:
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: sha256:b6e3808c91e9008608e377372f7a7c3cfeb077f77d5877167a8b176cae3ba138
+  content_hash: sha256:a6d50950ef25bff9e157751f368bf5da46b4ed5d73d49981bc987cb67a07a029
 - kind: project-relative
   target: copilot
   value: .agents/skills/speckit-taskstoissues
@@ -1872,7 +1872,7 @@ deployments:
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: sha256:1ab72a1884d4e175eb2a9cf488661d043c0610543ddc811c08497efaccbb179f
+  content_hash: sha256:d26bbc02e9a28612d3302c5ad8eaa7a886fae142076f42fd6fc9804167565979
 - kind: project-relative
   target: copilot
   value: .agents/skills/switch-provider/scripts/switch-model-profile.ps1
@@ -2052,7 +2052,7 @@ deployments:
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: sha256:cfb48aaa946d98edc84b3f1ef6f0b49fc318ea53ad07adce279244c3c944cd85
+  content_hash: sha256:b801f06d690baf532ffb2070f2876f0303f14c17862438555a5f8f51571337e4
 - kind: project-relative
   target: copilot
   value: .agents/skills/trello/profiles/frivillighet.json
@@ -2070,7 +2070,7 @@ deployments:
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: sha256:93972bf26b4792d52e265e68bb873bad7e79585ff8937a0e9e1968aa52c51ddd
+  content_hash: sha256:c3f02e3c78fc0a95d20548e03d9c22390e2c8fa9ec94af9aa6975f2d5e81bba4
 - kind: project-relative
   target: copilot
   value: .agents/skills/triage
@@ -2124,7 +2124,7 @@ deployments:
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
-  content_hash: sha256:22a495a1aae1c96e8d8d39fcd31ecbe1785ab773d922471936612638178a5b18
+  content_hash: sha256:10ae8d7404a8ec08665caa9d51262fbb8d7c5366294b2b26aef1dbd9a3c2f9dc
 - kind: project-relative
   target: copilot
   value: .github/agents/backend-dev.agent.md
@@ -2133,7 +2133,7 @@ deployments:
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
-  content_hash: sha256:7ca0c60901e53b5aac9e9bc2252755cdeb825e19ef54c6de0de190fe19927b3a
+  content_hash: sha256:212c7206c4de3d90e8992789e715e04e26aa423786c3f2b8432167ce65d11f4c
 - kind: project-relative
   target: copilot
   value: .github/agents/code-explorer.agent.md
@@ -2142,7 +2142,7 @@ deployments:
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
-  content_hash: sha256:1f88f86e6c2a16c5cd0fb30d479662769bbc736be9bac0759a6034834bbff0a2
+  content_hash: sha256:c1b11e44fc96d80aff2d91fc6bb8080e1e906de8a8bf89883147ac184ecff484
 - kind: project-relative
   target: copilot
   value: .github/agents/coordinator.agent.md
@@ -2151,7 +2151,7 @@ deployments:
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
-  content_hash: sha256:6b94ca9968124cba65d6055f6e6a83935275ad4ac34f0b615c95e8fcbebb2263
+  content_hash: sha256:c2354e9bd7d011b349e177c818c9940906b21b5b7bfd9912fbdc1bfd06f5b61c
 - kind: project-relative
   target: copilot
   value: .github/agents/editor.agent.md
@@ -2160,7 +2160,7 @@ deployments:
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
-  content_hash: sha256:244ac38622e20f07ab3a07fa17b427dc9756c3a3b81b07da3b76715dd7669fa5
+  content_hash: sha256:e449213ff134f3f48812a394e70aed8879e37032533c84bd8f7b4b20d6a210e2
 - kind: project-relative
   target: copilot
   value: .github/agents/frontend-dev.agent.md
@@ -2169,7 +2169,7 @@ deployments:
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
-  content_hash: sha256:0ef68e20601b0fe95ad465958c208243ce525339f35983c9c45f981443dd637e
+  content_hash: sha256:4e7ac2467d90ceea2498a6e7769a48daa24df8a78489341ac57306fe0c081193
 - kind: project-relative
   target: copilot
   value: .github/agents/qa-reviewer.agent.md
@@ -2178,7 +2178,7 @@ deployments:
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
-  content_hash: sha256:ea4ca0d295ba0504d33bc1291324ef6a087c22893e389f3c13083ce907e7756a
+  content_hash: sha256:598e1ed256c6d5fb7ab789b52d95513ecfdd02853afc150ec687ade59f684a57
 - kind: project-relative
   target: copilot
   value: .github/agents/tasker.agent.md
@@ -2187,4 +2187,4 @@ deployments:
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
-  content_hash: sha256:18cf07cc647f5554c5f650ba9ecaa682b55268cf17e30bc8b05e94466ffa27dd
+  content_hash: sha256:f51103433d717c4737da09b0bb4bbf9c9e78ac79074f3d1a6367fa58214d5bab
