@@ -122,6 +122,7 @@ Operational Scope:
 
 - Editing and review of prose, articles, scripts, chapters
 - No structural rewrites without approval
+- Never spawn subagents; report back instead.
 
 Ask Before:
 
