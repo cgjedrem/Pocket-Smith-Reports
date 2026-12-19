@@ -344,10 +344,8 @@ def _past_month_cash_flow(
 
     Sum of posted txns dated in `month` on the given accounts. Shared by
     build_bills_snapshot + build_bills_chain.
-    SPLIT (2026-08-28): called with savings-account ids ONLY for the
-    displayed savings_delta field. The chain's internal back-walk deltas
-    (build_bills_chain) stay combined bills+savings so the invariant
-    balance[m+1] = balance[m] + delta[m] holds for the combined balances.
+    Called with savings-account ids for savings_delta / the savings
+    balance walk, and with bills+savings ids for the liquid-balance walk.
     """
     target_prefix = f"{month}-"
     return sum(
@@ -358,28 +356,6 @@ def _past_month_cash_flow(
     )
 
 
-def _back_walk_past_balances(
-    anchor: float,
-    deltas_per_month: dict[str, float],
-) -> dict[str, float]:
-    """Back-walk every past month from a current-month anchor.
-
-    Walks `deltas_per_month` newest-first. Each step:
-    balance[m] = balance[m+1] - delta[m]. Prior balance starts as `anchor`
-    (the current month's live combined). Current month must NOT be a key.
-
-    Returns dict[month, balance] for every past month.
-    """
-    balances: dict[str, float] = {}
-    prior_balance = anchor
-    for m in sorted(deltas_per_month, reverse=True):
-        prior_balance = bills_derivations.compute_savings_balance_past(
-            prior_balance, m, deltas_per_month
-        )
-        balances[m] = prior_balance
-    return balances
-
-
 def _prior_month_savings_balance(
     partner_label: str,
     month: str,
@@ -387,7 +363,7 @@ def _prior_month_savings_balance(
 ) -> float:
     """Read prior month's snapshot and return that partner's savings_balance.
 
-    Used to chain future-month projections.
+    Standalone-build fallback (no in-memory chain / live anchor).
     """
     prior_month = _month_minus_one(month)
     path = storage.bills_dashboard_path(prior_month)
@@ -400,30 +376,6 @@ def _prior_month_savings_balance(
     for p in snap.get("partners", []):
         if p.get("partner") == partner_label:
             return float(p.get("savings_balance", 0) or 0)
-    return 0.0
-
-
-def _prior_month_savings_delta(
-    partner_label: str,
-    month: str,
-    account_mappings: dict[str, Any],
-) -> float:
-    """Read prior month's snapshot and return that partner's savings_delta.
-
-    Mirrors _prior_month_savings_balance. Returns 0.0 if prior snapshot
-    missing (caller-side bug or first-ever sync).
-    """
-    prior_month = _month_minus_one(month)
-    path = storage.bills_dashboard_path(prior_month)
-    if not path.exists():
-        return 0.0
-    try:
-        snap = storage.read_json(path) or {}
-    except (json.JSONDecodeError, OSError):
-        return 0.0
-    for p in snap.get("partners", []):
-        if p.get("partner") == partner_label:
-            return float(p.get("savings_delta", 0) or 0)
     return 0.0
 
 
@@ -568,8 +520,10 @@ def build_bills_snapshot(
     next_events: list[dict[str, Any]] | None = None,
     warnings: list[str] | None = None,
     *,
-    live_combined: dict[str, float | None] | None,
-    deltas_per_month: dict[str, dict[str, float]] | None,
+    savings_anchor: dict[str, float | None] | None,
+    savings_flows: dict[str, dict[str, float]] | None,
+    liquid_anchor: dict[str, float | None] | None = None,
+    liquid_flows: dict[str, dict[str, float]] | None = None,
     prior_snapshot: dict[str, Any] | None = None,
     today: date | None = None,
     acquisition: MonthAcquisition | None = None,
@@ -577,11 +531,15 @@ def build_bills_snapshot(
 ) -> dict[str, Any]:
     """Build the bills dashboard snapshot dict for one month.
 
-    `live_combined` maps partner_id -> live combined balance (anchor) or
-    None when the live catalog is missing for that partner.
-    `deltas_per_month` maps partner_id -> {past month: savings_delta}.
-    Both are required kwargs — pass None explicitly for legacy behavior
-    (lag model, no anchor). Chain callers pass real values.
+    `savings_anchor` maps partner_id -> live SAVINGS-accounts balance
+    (anchor) or None when unavailable for that partner.
+    `savings_flows` maps partner_id -> {month: posted net flow on the
+    partner's savings accounts} for every past month AND the current
+    month (month-to-date) — the month-end walk needs the current month.
+    Both are required kwargs — pass None explicitly for a standalone
+    build (no anchor: balance chains off the prior snapshot).
+    `liquid_anchor` / `liquid_flows` = same pair for bills + savings
+    accounts; feed `liquid_balance` (total liquid money). Optional.
     `prior_snapshot` = in-memory m-1 snapshot (chain build) — used by the
     lag model instead of the disk read so future months chain off
     just-built values, not stale disk.
@@ -729,32 +687,18 @@ def build_bills_snapshot(
                 planned_cc_buys,
             )
 
-        # Scheduled savings from events (type=savings bucket — both legs of
-        # the transfer pair land here, so divide by 2).
-        scheduled_savings_events = sum(
-            abs(e.get("amount", 0)) for e in classified if e.get("type") == "savings"
-        )
-        # Scheduled savings from posted transactions (real cash that moved).
-        # Filter to the partner's savings category id only.
-        scheduled_savings_txns = sum(
-            abs(t.get("amount", 0))
-            for t in posted_txns
-            if (t.get("category") or {}).get("id") == partner_savings_cat_id
-        )
-        # Both legs of the transfer pair are in each sum (one positive, one
-        # negative). The pair totals cancel by sign, but absolute-value sums
-        # double-count. Use only the negative leg (cash out of bills) — that
-        # IS the savings transfer amount. Equivalently: divide by 2.
-        # Prefer posted txns (real money) when present; fall back to events
-        # (only what's planned) for current/future months with no posted
-        # transfers yet.
-        if scheduled_savings_txns > 0:
-            scheduled_savings = scheduled_savings_txns / 2
-        else:
-            scheduled_savings = scheduled_savings_events / 2
+        # Scheduled savings transfer = the PLAN: net of this month's
+        # savings-bucket events, one leg per transfer, + = into savings.
+        # Posted reality is savings_delta, never mixed in here.
+        savings_acct_id_strs = set(map(str, savings_acct_ids))
 
-        # Savings transfer (kept for UI backward compat) = scheduled amount.
-        savings_transfer = scheduled_savings
+        def _event_acct(event: dict[str, Any]) -> str:
+            return bills_classifier.resolve_event_account_id(event, account_catalog)
+
+        savings_events = [e for e in classified if e.get("type") == "savings"]
+        savings_transfer = bills_derivations.compute_scheduled_savings_transfer(
+            savings_events, savings_acct_id_strs, _event_acct
+        )
 
         # CC bill estimates per month kind (user model 2026-09-15).
         # Scheduled CC buys are budget envelopes, never matched to txns.
@@ -889,51 +833,45 @@ def build_bills_snapshot(
                 f"  bills_acct_id={bills_acct_id} savings_acct_ids={savings_acct_ids}",
             )
             # Savings delta = real net cash flow on partner's SAVINGS
-            # accounts ONLY (posted txns dated in-month). Checking noise
-            # (salary timing, CC paydowns) never counts — user decision
-            # 2026-08-28. NOTE: the chain's deltas_per_month (back-walk)
-            # stays combined bills+savings — combined balances demand it.
+            # accounts ONLY (posted txns dated in-month).
             savings_delta = _past_month_cash_flow(
-                posted_txns, month, set(map(str, savings_acct_ids))
+                posted_txns, month, savings_acct_id_strs
             )
 
-            # Balance: back-walk from live anchor when chain inputs given.
-            partner_deltas = (deltas_per_month or {}).get(partner_id)
-            anchor = (live_combined or {}).get(partner_id)
-            if (
-                partner_deltas is not None
-                and anchor is not None
-                and month in partner_deltas
-            ):
-                walked = _back_walk_past_balances(anchor, partner_deltas)
+            # Balance = month-END balance of the SAVINGS accounts, walked
+            # back from the live anchor: anchor - every flow after month.
+            partner_flows = (savings_flows or {}).get(partner_id)
+            anchor = (savings_anchor or {}).get(partner_id)
+            walked = (
+                bills_derivations.compute_month_end_balances(
+                    anchor, _current_month(today), partner_flows
+                )
+                if partner_flows is not None and anchor is not None
+                else {}
+            )
+            if month in walked:
                 savings_balance = walked[month]
-                # log full step: balance[m] = balance[m+1] - delta[m]
-                later = [k for k in sorted(partner_deltas) if k > month]
-                next_balance = walked[later[0]] if later else anchor
                 _calc_log(
                     partner_label,
                     month,
-                    f"  => back-walk: balance[{month}] = next({next_balance:.2f}) - delta({partner_deltas[month]:.2f}) = {savings_balance:.2f}",
+                    f"  => month-end walk: savings_balance[{month}] = anchor({anchor:.2f}) - later flows = {savings_balance:.2f}",
                 )
             else:
-                # Legacy lag fallback: prior snapshot balance + delta.
-                # Silent when chain kwargs are None (caller opted out);
-                # warn when chain inputs exist but this month has no data.
+                # No anchor / gap in the flow chain: prior month-end +
+                # this month's own flow. Silent when the caller opted out
+                # (kwargs None); warn when chain inputs exist.
                 prior_balance = _prior_month_savings_balance(
                     partner_label, month, account_mappings
                 )
-                prior_delta = _prior_month_savings_delta(
-                    partner_label, month, account_mappings
-                )
-                savings_balance = prior_balance + prior_delta
-                if deltas_per_month is not None:
+                savings_balance = prior_balance + savings_delta
+                if savings_flows is not None:
                     warnings.append(
-                        f"{partner_label} {month}: no live anchor/delta — lag fallback"
+                        f"{partner_label} {month}: no live anchor/flow chain — prior-snapshot fallback"
                     )
                 _calc_log(
                     partner_label,
                     month,
-                    f"  => lag fallback: {prior_balance:.2f} + {prior_delta:.2f} = {savings_balance:.2f}",
+                    f"  => fallback: prior({prior_balance:.2f}) + delta({savings_delta:.2f}) = {savings_balance:.2f}",
                 )
             _calc_log(
                 partner_label,
@@ -941,19 +879,19 @@ def build_bills_snapshot(
                 f"  => savings_delta = sum(this-month posted txns on partner SAVINGS accounts only) = {savings_delta:.2f}",
             )
         elif is_current or is_future:
-            # Current with live anchor: savings_balance = live combined.
-            # Otherwise lag model: balance = prior.balance + prior.flow.
-            # Flow term: prior savings_delta when real (past/current
-            # prior), prior savings_planned when prior is future (delta
-            # is null there). This month's own events affect savings_delta
-            # (the flow) but not savings_balance (the stock).
-            anchor = (live_combined or {}).get(partner_id)
+            # Current with live anchor: savings_balance = live balance of
+            # the SAVINGS accounts. Future: prior month's balance + this
+            # month's scheduled transfer (+ whatever the current month
+            # still has scheduled, when the prior month is the current
+            # one). "Left after bills" (savings_planned) is NOT savings
+            # and never feeds the balance.
+            anchor = (savings_anchor or {}).get(partner_id)
             if is_current and anchor is not None:
                 savings_balance = anchor
                 _calc_log(
                     partner_label,
                     month,
-                    f"  live_combined = {anchor:.2f} (anchor)",
+                    f"  savings_anchor = {anchor:.2f} (live savings accounts)",
                 )
             else:
                 # prior_snapshot (chain in-memory) beats disk read
@@ -967,26 +905,42 @@ def build_bills_snapshot(
                         {},
                     )
                     prior_balance = float(prior_partner.get("savings_balance", 0) or 0)
-                    # null delta (future prior) → fall back to its plan
-                    prior_delta = prior_partner.get("savings_delta")
-                    if prior_delta is None:
-                        prior_delta = float(
-                            prior_partner.get("savings_planned", 0) or 0
-                        )
-                    else:
-                        prior_delta = float(prior_delta)
                 else:
                     prior_balance = _prior_month_savings_balance(
                         partner_label, month, account_mappings
                     )
-                    prior_delta = _prior_month_savings_delta(
-                        partner_label, month, account_mappings
+                if is_current:
+                    # No live anchor: prior month-end + posted so far.
+                    savings_balance = prior_balance + _past_month_cash_flow(
+                        posted_txns, month, savings_acct_id_strs
                     )
-                savings_balance = prior_balance + prior_delta
-                if is_current and live_combined is not None:
-                    # anchor expected but missing — chain caller wants to know
-                    warnings.append(
-                        f"{partner_label} {month}: live balance unavailable — lag fallback"
+                    if savings_anchor is not None:
+                        # anchor expected but missing — chain caller wants to know
+                        warnings.append(
+                            f"{partner_label} {month}: live balance unavailable — prior-snapshot fallback"
+                        )
+                else:
+                    pending = 0.0
+                    today_date = today or datetime.now().date()
+                    if prior_events and _month_minus_one(month) == _current_month(today):
+                        # Current month's not-yet-happened scheduled
+                        # transfers land before this month starts.
+                        today_str = today_date.isoformat()
+                        pending = bills_derivations.compute_scheduled_savings_transfer(
+                            [
+                                e
+                                for e in prior_classified
+                                if e.get("type") == "savings"
+                                and e.get("date", "") > today_str
+                            ],
+                            savings_acct_id_strs,
+                            _event_acct,
+                        )
+                    savings_balance = prior_balance + pending + savings_transfer
+                    _calc_log(
+                        partner_label,
+                        month,
+                        f"  future savings_balance = prior({prior_balance:.2f}) + pending({pending:.2f}) + scheduled({savings_transfer:.2f}) = {savings_balance:.2f}",
                     )
             # CC-paydown override (current month only). Sets real_cc_bill
             # from paydown truth: a scheduled CC-paydown event mid-month
@@ -1056,10 +1010,10 @@ def build_bills_snapshot(
             # resolve fine but no txns posted → 0.0 is CORRECT (nothing
             # saved). Future: no reality exists → None.
             if is_current:
-                cur_deltas = (deltas_per_month or {}).get(partner_id)
-                if savings_acct_ids and cur_deltas is not None:
+                cur_flows = (savings_flows or {}).get(partner_id)
+                if savings_acct_ids and cur_flows is not None:
                     savings_delta = _past_month_cash_flow(
-                        posted_txns, month, set(map(str, savings_acct_ids))
+                        posted_txns, month, savings_acct_id_strs
                     )
                     _calc_log(
                         partner_label,
@@ -1074,6 +1028,21 @@ def build_bills_snapshot(
                     )
             else:
                 savings_delta = None
+
+        # liquid_balance — total liquid money: bills (checking) + savings
+        # accounts. Current = live; past = month-end walk from the live
+        # anchor; future / no anchor = None (no honest figure exists).
+        liquid_balance: float | None = None
+        liquid_live = (liquid_anchor or {}).get(partner_id)
+        if liquid_live is not None:
+            if is_current:
+                liquid_balance = liquid_live
+            elif is_past:
+                liquid_balance = bills_derivations.compute_month_end_balances(
+                    liquid_live,
+                    _current_month(today),
+                    (liquid_flows or {}).get(partner_id) or {},
+                ).get(month)
 
         # CC usage — per-partner total real posted CC spend, per month.
         # Past + current months compute it.
@@ -1194,6 +1163,7 @@ def build_bills_snapshot(
                 "savings_planned": savings_planned,
                 "savings_delta": savings_delta,
                 "savings_balance": savings_balance,
+                "liquid_balance": liquid_balance,
                 "estimated_cc_bill": estimated_cc_bill,
                 "real_cc_bill": real_cc_bill,
                 "real_bills": real_bills,
@@ -1289,9 +1259,10 @@ def build_bills_chain(
 ) -> dict[str, dict]:
     """Build the full savings chain in one pass. Caller writes to disk.
 
-    Order: per-partner past deltas → live anchor → snapshots ascending
-    (past back-walk from anchor, current = anchor, future = lag chained
-    in-memory off the just-built prior snapshot).
+    Order: per-partner live anchors + posted flows → snapshots ascending
+    (past = month-end walk back from the anchor, current = anchor,
+    future = prior balance + scheduled transfer, chained in-memory off
+    the just-built prior snapshot).
 
     Months missing from events/transactions dicts are skipped with a
     warning (disk snapshot stays as-is). Returns {month: snapshot_dict}.
@@ -1301,35 +1272,50 @@ def build_bills_chain(
         warnings = []
 
     months_sorted = sorted(months)
-    past_months = [m for m in months_sorted if _month_flags(m, today)[0]]
+    current_m = _current_month(today)
+    # Past months AND the current month: the month-end walk undoes every
+    # flow after a month, the current month-to-date flow included.
+    flow_months = [m for m in months_sorted if m <= current_m]
 
-    # First pass per partner: live anchor + past-month deltas.
-    live_combined: dict[str, float | None] = {}
-    deltas_per_month: dict[str, dict[str, float]] = {}
+    # First pass per partner: live anchors + posted flows per month.
+    savings_anchor: dict[str, float | None] = {}
+    savings_flows: dict[str, dict[str, float]] = {}
+    liquid_anchor: dict[str, float | None] = {}
+    liquid_flows: dict[str, dict[str, float]] = {}
     for partner_id in _all_partner_ids(account_mappings):
         partner_label = _partner_label(account_mappings, partner_id)
         anchor = bills_derivations.compute_savings_balance_current(
             partner_id, account_mappings, account_catalog
         )
-        live_combined[partner_id] = anchor
+        savings_anchor[partner_id] = anchor
+        liquid_anchor[partner_id] = bills_derivations.compute_liquid_balance_current(
+            partner_id, account_mappings, account_catalog
+        )
         if anchor is None:
             warnings.append(
-                f"{partner_label}: no live combined balance — lag fallback for chain"
+                f"{partner_label}: no live savings balance — prior-snapshot fallback for chain"
             )
         else:
-            _calc_log(partner_label, "chain", f"live_combined = {anchor:.2f}")
+            _calc_log(
+                partner_label,
+                "chain",
+                f"savings_anchor = {anchor:.2f} liquid_anchor = {liquid_anchor[partner_id]:.2f}",
+            )
 
         bills_acct_id = _bills_account_id(account_mappings, partner_id)
-        savings_acct_ids = _savings_account_ids(account_mappings, partner_id)
-        partner_acct_ids = {str(bills_acct_id), *map(str, savings_acct_ids)}
-        deltas: dict[str, float] = {}
-        for m in past_months:
+        savings_ids = set(map(str, _savings_account_ids(account_mappings, partner_id)))
+        liquid_ids = {str(bills_acct_id), *savings_ids}
+        s_flows: dict[str, float] = {}
+        l_flows: dict[str, float] = {}
+        for m in flow_months:
             txns = transactions_per_month.get(m)
             if txns is None:
                 continue  # missing month warned in build loop below
             posted = _filter_posted(txns)
-            deltas[m] = _past_month_cash_flow(posted, m, partner_acct_ids)
-        deltas_per_month[partner_id] = deltas
+            s_flows[m] = _past_month_cash_flow(posted, m, savings_ids)
+            l_flows[m] = _past_month_cash_flow(posted, m, liquid_ids)
+        savings_flows[partner_id] = s_flows
+        liquid_flows[partner_id] = l_flows
 
     # Build ascending so future months lag off in-memory prior snapshots.
     # Snapshot the chain-wide seed warnings ONCE: build_bills_snapshot
@@ -1370,8 +1356,10 @@ def build_bills_chain(
             prior_transactions=prior_txns,
             next_events=events_per_month.get(_month_plus_one(m)),
             warnings=month_warnings,
-            live_combined=live_combined,
-            deltas_per_month=deltas_per_month,
+            savings_anchor=savings_anchor,
+            savings_flows=savings_flows,
+            liquid_anchor=liquid_anchor,
+            liquid_flows=liquid_flows,
             prior_snapshot=snapshots.get(prior_m),
             today=today,
             acquisition=acquisitions.get(m) if acquisitions is not None else None,

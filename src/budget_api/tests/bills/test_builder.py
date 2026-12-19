@@ -11,7 +11,6 @@ import pytest
 
 from budget_api.services.bills_builder import (
     NoBillsAccountError,
-    _back_walk_past_balances,
     _bills_account_id,
     _current_month,
     _filter_posted,
@@ -165,22 +164,6 @@ def _ps_transactions():
 # -- build_bills_snapshot tests ----------------------------------------------
 
 
-def test_back_walk_past_balances_single_month():
-    # one step back from anchor
-    result = _back_walk_past_balances(13917.02, {"2026-07": 8920.61})
-    assert result == {"2026-07": pytest.approx(4996.41)}
-
-
-def test_back_walk_past_balances_multiple_months_chain():
-    # each month chains off the previous back-walk result, newest first
-    deltas = {"2026-05": 2000.0, "2026-07": 8920.61, "2026-06": -11872.68}
-    result = _back_walk_past_balances(13917.02, deltas)
-    assert result["2026-07"] == pytest.approx(13917.02 - 8920.61)
-    assert result["2026-06"] == pytest.approx(result["2026-07"] + 11872.68)
-    assert result["2026-05"] == pytest.approx(result["2026-06"] - 2000.0)
-    assert len(result) == 3
-
-
 def test_build_bills_snapshot_returns_valid_dict():
     snapshot = build_bills_snapshot(
         month="2026-07",
@@ -190,8 +173,8 @@ def test_build_bills_snapshot_returns_valid_dict():
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     assert snapshot["month"] == "2026-07"
     assert snapshot["month_label"] == "July 2026"
@@ -208,8 +191,8 @@ def test_build_bills_snapshot_validates_with_pydantic():
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     # If it doesn't raise, validation passed.
     from budget_api.models.bills import BillsSnapshot
@@ -231,8 +214,8 @@ def test_build_bills_snapshot_raises_no_bills_account_error():
             category_roles=CATEGORY_ROLES,
             category_catalog=CATEGORY_CATALOG,
             account_catalog=ACCOUNT_CATALOG,
-            live_combined=None,
-            deltas_per_month=None,
+            savings_anchor=None,
+            savings_flows=None,
         )
 
 
@@ -267,8 +250,8 @@ def test_build_bills_snapshot_aggregates_multiple_cc_accounts():
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=account_catalog,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
     # Both CC events should appear in events.
@@ -291,8 +274,8 @@ def test_build_bills_snapshot_includes_planned_cc_buys():
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
     partner_b = next(p for p in snapshot["partners"] if p["partner"] == "Fixture B")
@@ -310,8 +293,8 @@ def test_build_bills_snapshot_schema_version_is_7():
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     assert snapshot["schema_version"] == 7
     assert snapshot["economy_spend_history"]["reason"] == "missing_source_context"
@@ -330,8 +313,8 @@ def test_build_bills_snapshot_emits_partner_id_and_slot():
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     by_id = {p["partner_id"]: p for p in snapshot["partners"]}
     assert set(by_id) == {"partner_a", "partner_b"}
@@ -354,8 +337,8 @@ def test_build_bills_snapshot_includes_warnings():
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
         warnings=warnings,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     assert snapshot["warnings"] == warnings
 
@@ -407,8 +390,8 @@ def test_build_bills_snapshot_title_is_category_account_is_bank_name():
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=catalog,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
 
     all_events = [e for p in snapshot["partners"] for e in p["events"]]
@@ -486,8 +469,8 @@ def test_build_bills_snapshot_handles_real_ps_event_shape():
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=catalog,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
 
     # All 5 events kept (was 0 before fix).
@@ -593,8 +576,8 @@ def test_build_bills_snapshot_real_cc_bill_differs_per_partner():
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
     partner_b = next(p for p in snapshot["partners"] if p["partner"] == "Fixture B")
@@ -630,8 +613,8 @@ def test_build_bills_snapshot_estimated_cc_bill_differs_per_partner():
         account_catalog=ACCOUNT_CATALOG,
         prior_transactions=prior_txns,
         prior_events=[],
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
         today=PINNED_NOW,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
@@ -688,8 +671,8 @@ def test_build_bills_snapshot_estimated_cc_bill_ignores_buys_for_future():
         account_catalog=ACCOUNT_CATALOG,
         prior_transactions=prior_txns,
         prior_events=prior_events,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
     # December envelopes 1200 + 300 = 1500. The 800 Nov posted spend and
@@ -747,13 +730,12 @@ from budget_api.services import storage  # noqa: E402
 def test_build_bills_snapshot_past_savings_balance_uses_real_end_balances(
     tmp_path, monkeypatch
 ):
-    """Past month savings_balance = back-walk from live anchor.
+    """Past month savings_balance = month-END savings balance.
 
-    Anchor (live combined) = 15000 (bills 7000 + savings 8000 from catalog).
-    delta[2026-05] = 3000 (one posted +3000 on savings during the month).
-    Back-walk: balance[2026-05] = 15000 - 3000 = 12000.
-    Savings delta = sum of this-month posted txns on partner bills+savings
-    accounts (real cash flow during the month) = 3000.
+    Live savings anchor 8000; flows after May: Jun 0, Jul 0, Aug +500
+    (current month-to-date). May end = 8000 - 500 = 7500 — the current
+    month's own flow is undone too. savings_delta = May posted flow on
+    the savings account = 3000. No scheduled savings events → transfer 0.
 
     Sandbox PRIVATE_DATA_DIR so disk-resident raw files don't leak in.
     """
@@ -848,17 +830,24 @@ def test_build_bills_snapshot_past_savings_balance_uses_real_end_balances(
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=catalog,
-        live_combined={"partner_a": 15000.0},
-        deltas_per_month={"partner_a": {"2026-05": 3000.0}},
+        savings_anchor={"partner_a": 8000.0},
+        savings_flows={
+            "partner_a": {
+                "2026-05": 3000.0,
+                "2026-06": 0.0,
+                "2026-07": 0.0,
+                "2026-08": 500.0,
+            }
+        },
     )
     partner_a = snapshot["partners"][0]
-    # Back-walk from live anchor: 15000 - delta(3000) = 12000.
-    assert partner_a["savings_balance"] == 12000
+    # Month-end walk: 8000 - (Jun 0 + Jul 0 + Aug 500) = 7500.
+    assert partner_a["savings_balance"] == 7500
     # Delta = sum of 2026-05 posted txns on partner SAVINGS = 3000
-    # (CC + April savings txn excluded by account_id / date filter;
-    #  any checking txn would also be excluded Ã¢â‚¬â€ savings-only rule).
+    # (CC + April savings txn excluded by account_id / date filter).
     assert partner_a["savings_delta"] == 3000
-    assert partner_a["savings_transfer"] == 1500
+    # Scheduled transfer = the plan (events only); no savings events → 0.
+    assert partner_a["savings_transfer"] == 0
 
 
 def test_build_bills_snapshot_savings_event_buckets_correctly():
@@ -920,8 +909,8 @@ def test_build_bills_snapshot_savings_event_buckets_correctly():
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=catalog,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     partner_a = snapshot["partners"][0]
     # Event landed in events list with type=savings.
@@ -987,8 +976,8 @@ def test_build_bills_snapshot_real_bills_populated_for_past():
         category_roles=category_roles_with_exclude,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
     assert partner_a["real_bills"] == 19000
@@ -1005,8 +994,8 @@ def test_build_bills_snapshot_real_bills_none_for_current_and_future():
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
         today=PINNED_NOW,
     )
     assert snapshot_cur["partners"][0]["real_bills"] is None
@@ -1020,8 +1009,8 @@ def test_build_bills_snapshot_real_bills_none_for_current_and_future():
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     assert snapshot_fut["partners"][0]["real_bills"] is None
 
@@ -1092,8 +1081,8 @@ def test_build_bills_snapshot_cc_usage_by_category_populated_for_past():
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
     partner_b = next(p for p in snapshot["partners"] if p["partner"] == "Fixture B")
@@ -1114,8 +1103,8 @@ def test_build_bills_snapshot_cc_usage_by_category_none_for_future():
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     for partner in snapshot_fut["partners"]:
         assert partner["cc_usage_by_category"] is None
@@ -1152,8 +1141,8 @@ def test_build_bills_snapshot_estimated_cc_bill_populated_for_past_months():
         account_catalog=ACCOUNT_CATALOG,
         prior_transactions=prior_txns,
         prior_events=prior_events,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
     # Past uses include_buys=False Ã¢â€ â€™ only the spend side, not the events.
@@ -1280,8 +1269,8 @@ def test_build_bills_snapshot_current_savings_balance_chains_from_prior(
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=current_catalog,
-        live_combined={"partner_a": 15000.0, "partner_b": 66000.0},
-        deltas_per_month={"partner_a": {"2026-07": 3000.0}, "partner_b": {}},
+        savings_anchor={"partner_a": 15000.0, "partner_b": 66000.0},
+        savings_flows={"partner_a": {"2026-07": 3000.0}, "partner_b": {}},
         today=PINNED_NOW,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
@@ -1294,16 +1283,17 @@ def test_build_bills_snapshot_current_savings_balance_chains_from_prior(
     assert partner_a["savings_delta"] == 0.0
     # savings_planned is the event plan: salary - bills = 42000 - 15000.
     assert partner_a["savings_planned"] == 27000
-    assert partner_a["savings_transfer"] == 3000
+    # Scheduled transfer = plan from savings events only; none here.
+    assert partner_a["savings_transfer"] == 0
 
 
 def test_build_bills_snapshot_current_savings_balance_lag_model(tmp_path, monkeypatch):
-    """Current month savings_balance = prior.balance + prior.delta (lag model).
+    """Current month, no live anchor: prior month-end + posted so far.
 
-    Current month does NOT include this month's own events. Stock lags
-    one month: we don't know what the balance will be at end of month
-    until the month becomes past and gets re-synced. Matches the
-    production Fixture A August 2026 number (18838).
+    Standalone build (kwargs None). Prior snapshot balance 9917 is July's
+    month-END; nothing posted on the savings account in August → 9917.
+    The prior month's delta is already inside its month-end balance and
+    must not be added again.
     """
     monkeypatch.setattr(storage, "PRIVATE_DATA_DIR", tmp_path)
     import json
@@ -1397,13 +1387,13 @@ def test_build_bills_snapshot_current_savings_balance_lag_model(tmp_path, monkey
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=current_catalog,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
         today=PINNED_NOW,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
-    # Lag model: prior.balance (9917) + prior.delta (8921) = 18838.
-    assert partner_a["savings_balance"] == 18838
+    # prior month-end (9917) + August savings flow so far (0).
+    assert partner_a["savings_balance"] == 9917
     # savings_delta: no anchor (standalone call) Ã¢â€ â€™ honest None.
     assert partner_a["savings_delta"] is None
     # savings_planned is the event plan: salary - bills = 40000.
@@ -1481,8 +1471,8 @@ def test_build_bills_snapshot_current_savings_balance_uses_prior_delta_partner_a
         account_catalog=ACCOUNT_CATALOG,
         prior_transactions=prior_txns,
         prior_events=[],
-        live_combined={"partner_a": 13917.02, "partner_b": 50679.76},
-        deltas_per_month={"partner_a": {"2026-07": 8921.0}, "partner_b": {}},
+        savings_anchor={"partner_a": 13917.02, "partner_b": 50679.76},
+        savings_flows={"partner_a": {"2026-07": 8921.0}, "partner_b": {}},
         today=PINNED_NOW,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
@@ -1497,14 +1487,11 @@ def test_build_bills_snapshot_current_savings_balance_uses_prior_delta_partner_a
 
 
 def test_build_bills_snapshot_future_savings_balance_lag_model(tmp_path, monkeypatch):
-    """Future month savings_balance = prior.balance + prior.delta (lag model).
+    """Future month savings_balance = prior balance + scheduled transfer.
 
-    Mirrors the current-month lag test. Future month does NOT add
-    this month's own events to the stock. Each row's savings_balance
-    is the END of that row's month, built from PRIOR month's data only.
-    Avoids double-counting. Matches user-verified Fixture A September
-    2026: 9917 (Jul bal) + 8921 (Jul delta) = 18838, then 18838 + (-12902.95)
-    = 5935.01 â‰ˆ 5935.
+    August (prior) balance 18838; September has no scheduled savings
+    events → 18838. "Left after bills" (savings_planned) and the prior
+    month's delta never feed the balance. Live anchor ignored for future.
     """
     monkeypatch.setattr(storage, "PRIVATE_DATA_DIR", tmp_path)
 
@@ -1568,14 +1555,13 @@ def test_build_bills_snapshot_future_savings_balance_lag_model(tmp_path, monkeyp
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
-        live_combined={"partner_a": 99999.0, "partner_b": None},
-        deltas_per_month={"partner_a": {}, "partner_b": {}},
+        savings_anchor={"partner_a": 99999.0, "partner_b": None},
+        savings_flows={"partner_a": {}, "partner_b": {}},
         today=PINNED_NOW,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
-    # Lag model: prior.balance (18838) + prior.delta (-12902.95) = 5935.05.
-    # Live anchor is IGNORED for future months Ã¢â‚¬â€ lag only.
-    assert partner_a["savings_balance"] == pytest.approx(5935.05, abs=0.01)
+    # prior balance 18838 + scheduled transfer 0.
+    assert partner_a["savings_balance"] == pytest.approx(18838, abs=0.01)
     # Future: no reality exists Ã¢â€ â€™ savings_delta is None.
     assert partner_a["savings_delta"] is None
     # savings_planned is the event plan: salary (50000) - bills (10000) = 40000.
@@ -1586,11 +1572,11 @@ def test_build_bills_snapshot_future_savings_balance_uses_prior_delta_partner_a_
     tmp_path,
     monkeypatch,
 ):
-    """Fixture A September 2026 production number under lag model.
+    """Future month savings_balance = prior balance + scheduled transfer.
 
-    Lag chain: Jul bal 9917 + Jul delta 8921 = Aug bal 18838.
-               Aug bal 18838 + Aug delta (-12902.95) = Sep bal 5935.05.
-    Locks the contract that the user verified against PocketSmith.
+    August (prior) balance 18838; September has no scheduled savings
+    events → 18838. "Left after bills" (savings_planned) and the prior
+    month's delta never feed the balance. Live anchor ignored for future.
     """
     monkeypatch.setattr(storage, "PRIVATE_DATA_DIR", tmp_path)
     july = {
@@ -1631,13 +1617,13 @@ def test_build_bills_snapshot_future_savings_balance_uses_prior_delta_partner_a_
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
-        live_combined={"partner_a": 99999.0, "partner_b": None},
-        deltas_per_month={"partner_a": {}, "partner_b": {}},
+        savings_anchor={"partner_a": 99999.0, "partner_b": None},
+        savings_flows={"partner_a": {}, "partner_b": {}},
         today=PINNED_NOW,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
-    # production Fixture A September 2026 number.
-    assert partner_a["savings_balance"] == pytest.approx(5935.05, abs=0.01)
+    # prior balance 18838 + scheduled transfer 0.
+    assert partner_a["savings_balance"] == pytest.approx(18838, abs=0.01)
 
 
 def test_build_bills_snapshot_future_savings_delta_includes_cc_bill_partner_a_september(
@@ -1718,8 +1704,8 @@ def test_build_bills_snapshot_future_savings_delta_includes_cc_bill_partner_a_se
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
         prior_events=prior_events,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
         today=PINNED_NOW,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
@@ -1785,8 +1771,8 @@ def test_build_bills_snapshot_current_savings_delta_includes_cc_bill():
         account_catalog=ACCOUNT_CATALOG,
         prior_transactions=prior_txns,
         prior_events=[],
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
         today=PINNED_NOW,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
@@ -1886,8 +1872,8 @@ def test_build_bills_snapshot_current_savings_delta_matches_net_partner_a_august
         account_catalog=ACCOUNT_CATALOG,
         prior_transactions=prior_txns,
         prior_events=[],
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
         today=PINNED_NOW,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
@@ -1908,14 +1894,12 @@ def test_build_bills_snapshot_current_savings_delta_matches_net_partner_a_august
 def test_build_bills_snapshot_past_last_month_uses_real_cash_flow(
     tmp_path, monkeypatch
 ):
-    """Last past month Ã¢â‚¬â€ back-walk from live anchor, delta savings-only.
+    """Last past month — month-end walk, savings-only; liquid separate.
 
-    Balance: anchor 15000 - delta 3000 = 12000 (back-walk from the chain's
-    combined-flow delta Ã¢â‚¬â€ internal plumbing, keeps the invariant). Delta
-    FIELD: sum(this-month posted txns on partner SAVINGS accounts only)
-    = -2000 (the +5000 checking txn never counts Ã¢â‚¬â€ user decision
-    2026-08-28). Independent of any later-month data Ã¢â€ â€™ works for the
-    last past month.
+    Savings: anchor 8000, Aug flow 0 → Jul end 8000; delta = Jul posted
+    savings flow = -2000 (the +5000 checking txn never counts).
+    Liquid (checking + savings): anchor 15000, Aug flow +1000 → Jul end
+    14000.
     """
     monkeypatch.setattr(storage, "PRIVATE_DATA_DIR", tmp_path)
     # No next-month snapshot on disk Ã¢â€ â€™ old fallback path triggered.
@@ -1972,16 +1956,17 @@ def test_build_bills_snapshot_past_last_month_uses_real_cash_flow(
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=catalog,
-        live_combined={"partner_a": 15000.0},
-        deltas_per_month={"partner_a": {"2026-07": 3000.0}},
+        savings_anchor={"partner_a": 8000.0},
+        savings_flows={"partner_a": {"2026-07": -2000.0, "2026-08": 0.0}},
+        liquid_anchor={"partner_a": 15000.0},
+        liquid_flows={"partner_a": {"2026-07": 3000.0, "2026-08": 1000.0}},
     )
     partner_a = snapshot["partners"][0]
-    # Back-walk: anchor (15000) - delta (3000) = 12000. The chain delta
-    # (3000, combined bills+savings) stays internal Ã¢â‚¬â€ the displayed
-    # savings_delta is savings-accounts-only.
-    assert partner_a["savings_balance"] == 12000
+    # Savings month-end: 8000 - Aug flow (0) = 8000.
+    assert partner_a["savings_balance"] == 8000
+    # Liquid month-end: 15000 - Aug flow (1000) = 14000.
+    assert partner_a["liquid_balance"] == 14000
     # savings_delta = sum(2026-07 posted txns on partner SAVINGS) = -2000.
-    # The +5000 checking txn is checking noise Ã¢â‚¬â€ never counts.
     assert partner_a["savings_delta"] == -2000
 
 
@@ -2043,8 +2028,8 @@ def test_build_bills_snapshot_past_delta_excludes_cc_paydown():
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=catalog,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     partner_a = snapshot["partners"][0]
     # savings_delta sums posted txns on partner SAVINGS accounts only.
@@ -2115,8 +2100,8 @@ def test_build_bills_snapshot_current_cc_payment_on_checking_with_is_transfer_st
         account_catalog=ACCOUNT_CATALOG,
         prior_transactions=prior_txns,
         prior_events=[],
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
         today=PINNED_NOW,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
@@ -2188,8 +2173,8 @@ def test_build_bills_snapshot_current_cc_payment_zero_amount_does_not_override()
         account_catalog=ACCOUNT_CATALOG,
         prior_transactions=prior_txns,
         prior_events=[],
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
         today=PINNED_NOW,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
@@ -2206,14 +2191,17 @@ def test_build_bills_snapshot_current_cc_payment_zero_amount_does_not_override()
 def test_build_bills_snapshot_past_savings_balance_back_walk_from_anchor(
     tmp_path, monkeypatch
 ):
-    """Past m balance = anchor Ã¢Ë†â€™ ÃŽÂ£ delta(m+1..current).
+    """Past m month-end balance = anchor − Σ flow(m+1..current).
 
-    Anchor 20000, deltas: 2026-07=+5000, 2026-06=-3000.
-      balance[2026-07] = 20000 - 5000 = 15000
-      balance[2026-06] = 15000 - (-3000) = 18000
+    Anchor 20000, flows: 2026-06=-3000, 2026-07=+5000, 2026-08=+1000.
+      end[2026-07] = 20000 - 1000 = 19000
+      end[2026-06] = 19000 - 5000 = 14000
     """
     monkeypatch.setattr(storage, "PRIVATE_DATA_DIR", tmp_path)
-    deltas = {"partner_a": {"2026-07": 5000.0, "2026-06": -3000.0}, "partner_b": {}}
+    deltas = {
+        "partner_a": {"2026-08": 1000.0, "2026-07": 5000.0, "2026-06": -3000.0},
+        "partner_b": {},
+    }
     live = {"partner_a": 20000.0, "partner_b": 66000.0}
 
     snap_jul = build_bills_snapshot(
@@ -2224,8 +2212,8 @@ def test_build_bills_snapshot_past_savings_balance_back_walk_from_anchor(
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
-        live_combined=live,
-        deltas_per_month=deltas,
+        savings_anchor=live,
+        savings_flows=deltas,
     )
     snap_jun = build_bills_snapshot(
         month="2026-06",
@@ -2235,28 +2223,32 @@ def test_build_bills_snapshot_past_savings_balance_back_walk_from_anchor(
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
-        live_combined=live,
-        deltas_per_month=deltas,
+        savings_anchor=live,
+        savings_flows=deltas,
     )
     fxa_jul = next(p for p in snap_jul["partners"] if p["partner"] == "Fixture A")
     fxa_jun = next(p for p in snap_jun["partners"] if p["partner"] == "Fixture A")
-    assert fxa_jul["savings_balance"] == pytest.approx(15000.0)
-    assert fxa_jun["savings_balance"] == pytest.approx(18000.0)
-    # invariant both directions: balance[m+1] - balance[m] == delta[m]
+    assert fxa_jul["savings_balance"] == pytest.approx(19000.0)
+    assert fxa_jun["savings_balance"] == pytest.approx(14000.0)
+    # invariant: end[m] - end[m-1] == flow[m]
     assert fxa_jul["savings_balance"] - fxa_jun["savings_balance"] == pytest.approx(
-        deltas["partner_a"]["2026-06"], abs=0.01
-    )
-    assert 20000.0 - fxa_jul["savings_balance"] == pytest.approx(
         deltas["partner_a"]["2026-07"], abs=0.01
     )
+    assert 20000.0 - fxa_jul["savings_balance"] == pytest.approx(
+        deltas["partner_a"]["2026-08"], abs=0.01
+    )
 
 
-def test_build_bills_snapshot_current_savings_balance_equals_live_combined():
-    """Current savings_balance = sum of current_balance for bills + savings.
+def test_build_bills_snapshot_current_savings_balance_is_savings_only_liquid_is_combined():
+    """Current savings_balance = live SAVINGS accounts only; liquid_balance
+    = live checking + savings.
 
-    ACCOUNT_CATALOG: FxA Check 9886.31 + FxA Savings 32000 = 41886.31.
+    ACCOUNT_CATALOG: FxA Check 9886.31, FxA Savings 32000.
     """
-    from budget_api.services.bills_derivations import compute_savings_balance_current
+    from budget_api.services.bills_derivations import (
+        compute_liquid_balance_current,
+        compute_savings_balance_current,
+    )
 
     live = {
         pid: compute_savings_balance_current(pid, ACCOUNT_MAPPINGS, ACCOUNT_CATALOG)
@@ -2270,14 +2262,20 @@ def test_build_bills_snapshot_current_savings_balance_equals_live_combined():
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
-        live_combined=live,
-        deltas_per_month={"partner_a": {}, "partner_b": {}},
+        savings_anchor=live,
+        savings_flows={"partner_a": {}, "partner_b": {}},
+        liquid_anchor={
+            pid: compute_liquid_balance_current(pid, ACCOUNT_MAPPINGS, ACCOUNT_CATALOG)
+            for pid in ("partner_a", "partner_b")
+        },
         today=PINNED_NOW,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
     partner_b = next(p for p in snapshot["partners"] if p["partner"] == "Fixture B")
-    assert partner_a["savings_balance"] == pytest.approx(9886.31 + 32000)
-    assert partner_b["savings_balance"] == pytest.approx(5000 + 61000)
+    assert partner_a["savings_balance"] == pytest.approx(32000)
+    assert partner_b["savings_balance"] == pytest.approx(61000)
+    assert partner_a["liquid_balance"] == pytest.approx(9886.31 + 32000)
+    assert partner_b["liquid_balance"] == pytest.approx(5000 + 61000)
 
 
 def test_build_bills_snapshot_falls_back_to_lag_when_live_unavailable(
@@ -2311,27 +2309,26 @@ def test_build_bills_snapshot_falls_back_to_lag_when_live_unavailable(
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
         warnings=warnings,
-        live_combined={"partner_a": None, "partner_b": None},
-        deltas_per_month={"partner_a": {}, "partner_b": {}},
+        savings_anchor={"partner_a": None, "partner_b": None},
+        savings_flows={"partner_a": {}, "partner_b": {}},
         today=PINNED_NOW,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
-    # lag: 9917 + 8921 = 18838
-    assert partner_a["savings_balance"] == 18838
+    # prior month-end 9917 + August savings flow so far (0)
+    assert partner_a["savings_balance"] == 9917
+    assert partner_a["liquid_balance"] is None
     assert any("live balance unavailable" in w for w in warnings)
 
 
 def test_build_bills_chain_full_re_sync_consistent(tmp_path, monkeypatch):
-    """5-month chain (2 past + current + 2 future) Ã¢â‚¬â€ internally consistent.
+    """5-month chain (2 past + current + 2 future) — internally consistent.
 
-    Fixture A deltas: 2026-06 = +3000, 2026-07 = -2000.
-    Live anchor = 9886.31 + 32000 = 41886.31.
-      balance[2026-07] = 41886.31 + 2000 = 43886.31
-      balance[2026-06] = 43886.31 - 3000 = 40886.31
-      balance[2026-08] = 41886.31 (anchor)
-      balance[2026-09] = 41886.31 + delta[2026-08] (lag, in-memory)
-      balance[2026-10] = balance[2026-09] + delta[2026-09]
-    Invariant: balance[m+1] - balance[m] Ã¢â€°Ë† savings_delta[m] for all pairs.
+    Fixture A: Jun +3000 on CHECKING, Jul -2000 on SAVINGS, nothing in Aug.
+    Savings anchor 32000, liquid anchor 9886.31 + 32000 = 41886.31.
+      savings end[Aug] = 32000 (anchor), end[Jul] = 32000, end[Jun] = 34000
+      liquid  end[Aug] = 41886.31, end[Jul] = 41886.31, end[Jun] = 43886.31
+      future: prior + scheduled transfer (none) → flat 32000, liquid None
+    Invariant: end[m] - end[m-1] == savings_delta[m] for past/current m.
     """
     monkeypatch.setattr(storage, "PRIVATE_DATA_DIR", tmp_path)
     months = ["2026-06", "2026-07", "2026-08", "2026-09", "2026-10"]
@@ -2379,45 +2376,31 @@ def test_build_bills_chain_full_re_sync_consistent(tmp_path, monkeypatch):
         p = next(x for x in snapshots[month]["partners"] if x["partner"] == partner)
         return p["savings_delta"]
 
-    # anchor: current month = live combined
-    assert bal("2026-08", "Fixture A") == pytest.approx(41886.31, abs=0.01)
-    assert bal("2026-08", "Fixture B") == pytest.approx(66000.0, abs=0.01)
-    # back-walk
-    assert bal("2026-07", "Fixture A") == pytest.approx(43886.31, abs=0.01)
-    assert bal("2026-06", "Fixture A") == pytest.approx(40886.31, abs=0.01)
-    # invariant across every adjacent pair, both partners.
-    # balance[m+1] - balance[m] == delta[m] when delta[m] is real.
-    # EXCEPTION (2026-08-28): the DISPLAYED savings_delta is savings-only
-    # flow, but the chain invariant holds on the CHAIN's COMBINED
-    # bills+savings delta (internal plumbing Ã¢â‚¬â€ combined balances demand
-    # combined flow). So for past pairs the expected flow is the combined
-    # cash flow (recomputed here exactly like build_bills_chain does);
-    # for the pair into the current month the same combined delta is what
-    # the back-walk consumed (balance[cur] = anchor). Future months still
-    # lag off the prior month's delta/planned (displayed values). Pinned
-    # explicitly by test_chain_back_walk_deltas_stay_combined.
-    months_set = set(months)
+    def part(month: str, partner: str) -> dict:
+        return next(x for x in snapshots[month]["partners"] if x["partner"] == partner)
 
-    def combined_delta(month: str, partner_id: str) -> float:
-        bills_id = str(_bills_account_id(ACCOUNT_MAPPINGS, partner_id))
-        sav_ids = set(map(str, _savings_account_ids(ACCOUNT_MAPPINGS, partner_id)))
-        posted = _filter_posted(transactions_per_month[month])
-        return _past_month_cash_flow(posted, month, {bills_id, *sav_ids})
-
+    # anchor: current month = live savings accounts only
+    assert bal("2026-08", "Fixture A") == pytest.approx(32000.0, abs=0.01)
+    assert bal("2026-08", "Fixture B") == pytest.approx(61000.0, abs=0.01)
+    # month-end walk (savings-only: the Jun checking txn never counts)
+    assert bal("2026-07", "Fixture A") == pytest.approx(32000.0, abs=0.01)
+    assert bal("2026-06", "Fixture A") == pytest.approx(34000.0, abs=0.01)
+    # liquid = checking + savings, same walk on combined flows
+    assert part("2026-08", "Fixture A")["liquid_balance"] == pytest.approx(41886.31)
+    assert part("2026-07", "Fixture A")["liquid_balance"] == pytest.approx(41886.31)
+    assert part("2026-06", "Fixture A")["liquid_balance"] == pytest.approx(43886.31)
+    assert part("2026-09", "Fixture A")["liquid_balance"] is None
     current = _current_month()
-    for partner, partner_id in (("Fixture A", "partner_a"), ("Fixture B", "partner_b")):
+    for partner in ("Fixture A", "Fixture B"):
         for m, m_next in zip(months, months[1:]):
-            p = next(x for x in snapshots[m]["partners"] if x["partner"] == partner)
-            if m in months_set and m < current:
-                # Past month: chain invariant = combined bills+savings flow.
-                flow = combined_delta(m, partner_id)
+            nxt = part(m_next, partner)
+            if m_next <= current:
+                # displayed delta explains the balance move exactly
+                flow = delta(m_next, partner)
             else:
-                # Current/future lag pair: displayed delta, else planned.
-                flow = (
-                    p["savings_delta"]
-                    if p["savings_delta"] is not None
-                    else p["savings_planned"]
-                )
+                # future: prior balance + scheduled transfer
+                assert nxt["savings_delta"] is None
+                flow = nxt["savings_transfer"]
             assert bal(m_next, partner) - bal(m, partner) == pytest.approx(
                 flow, abs=0.01
             ), f"{partner} {m}->{m_next}"
@@ -2471,8 +2454,8 @@ def test_build_bills_snapshot_everyday_budget_from_next_month():
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
         next_events=_next_month_events(),
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
     partner_b = next(p for p in snapshot["partners"] if p["partner"] == "Fixture B")
@@ -2492,8 +2475,8 @@ def test_build_bills_snapshot_everyday_budget_none_without_next_events():
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     for partner in snapshot["partners"]:
         assert partner["everyday_budget"] is None
@@ -2521,8 +2504,8 @@ def test_build_bills_snapshot_everyday_budget_no_cc_payment_category_configured(
         category_catalog=no_ccpay_catalog,
         account_catalog=ACCOUNT_CATALOG,
         next_events=_next_month_events(),
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
     # All m+1 events kept: 42000 - 15500 - 5000, same as the exclusion test.
@@ -2554,8 +2537,8 @@ def test_build_bills_snapshot_everyday_budget_excludes_cc_payment_events():
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
         next_events=next_events,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
     # CC-payment event excluded Ã¢â€ â€™ same as without it: 42000 - 15500 - 5000.
@@ -2574,8 +2557,8 @@ def test_build_bills_snapshot_everyday_budget_zero_when_next_month_empty():
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
         next_events=[],
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     for partner in snapshot["partners"]:
         if partner["partner"] == "Fixture A":
@@ -2606,8 +2589,8 @@ def test_build_bills_snapshot_everyday_budget_negative_passes_through():
             },
         ]
         + _next_month_events()[1:],  # rent 15500 + laptop 5000, no extra salary
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
     # 10000 - 15500 - 5000 = -10500, returned unclamped.
@@ -2682,8 +2665,8 @@ def test_savings_planned_current_month_delta_savings_accounts_only(tmp_path, mon
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
-        live_combined={"partner_a": 41886.31, "partner_b": 66000.0},
-        deltas_per_month={"partner_a": {"2026-07": -2000.0}, "partner_b": {"2026-07": 0.0}},
+        savings_anchor={"partner_a": 41886.31, "partner_b": 66000.0},
+        savings_flows={"partner_a": {"2026-07": -2000.0}, "partner_b": {"2026-07": 0.0}},
         today=PINNED_NOW,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
@@ -2723,8 +2706,8 @@ def test_savings_planned_current_month_chain_kwargs_missing_delta_null_with_warn
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
         warnings=warnings,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
         today=PINNED_NOW,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
@@ -2760,8 +2743,8 @@ def test_savings_planned_future_month_delta_null(tmp_path, monkeypatch):
         account_catalog=ACCOUNT_CATALOG,
         prior_transactions=prior_txns,
         prior_events=[],
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
     assert partner_a["savings_delta"] is None
@@ -2843,8 +2826,8 @@ def test_savings_planned_past_month_uses_real_cc_bill(tmp_path, monkeypatch):
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
     assert partner_a["salary"] == 42000
@@ -2856,18 +2839,16 @@ def test_savings_planned_past_month_uses_real_cc_bill(tmp_path, monkeypatch):
     assert partner_a["savings_delta"] == pytest.approx(26500, abs=0.01)
 
 
-def test_savings_planned_chain_future_lag_uses_planned(tmp_path, monkeypatch):
-    """Chain: future month 1 lags off REAL current delta; month 2+ off planned.
+def test_chain_future_balance_adds_scheduled_transfers_not_planned(tmp_path, monkeypatch):
+    """Chain: future balance = prior + scheduled transfer; planned never.
 
-    Fixture A: anchor 41886.31. Jul combined-flow delta +2000 (the chain's
-    internal plumbing Ã¢â‚¬â€ one +2000 posted on FxA Savings). Current (Aug)
-    savings_delta = savings-only posted flow = 0.0 (no Aug savings txns).
-    Sep events salary 10000, bills 4000 Ã¢â€ â€™ planned 6000. Oct no events
-    Ã¢â€ â€™ planned 0.
-      bal[Jul] = 41886.31 - 2000 = 39886.31  (back-walk, combined delta)
-      bal[Aug] = 41886.31 (anchor)
-      bal[Sep] = 41886.31 + 0 = 41886.31   (REAL current savings delta)
-      bal[Oct] = 41886.31 + 6000 = 47886.31 (prior planned, delta null)
+    Fixture A: savings anchor 32000 (today = Aug 30). Aug has a savings
+    transfer scheduled for Aug 31 (700, checking leg only) — still
+    pending. Sep schedules 1000 (checking leg only), salary 10000, bills
+    4000 → "left after bills" 6000. Oct nothing.
+      bal[Aug] = 32000 (anchor)
+      bal[Sep] = 32000 + 700 pending + 1000 = 33700  (NOT + 6000)
+      bal[Oct] = 33700
     """
     monkeypatch.setattr(storage, "PRIVATE_DATA_DIR", tmp_path)
     from budget_api.services.bills_builder import build_bills_chain
@@ -2884,7 +2865,23 @@ def test_savings_planned_chain_future_lag_uses_planned(tmp_path, monkeypatch):
             "category": {"id": 2100003, "is_transfer": False},
         },
     ]
+    events_per_month["2026-08"] = [
+        {
+            "id": "sav-aug",
+            "date": "2026-08-31",
+            "amount": -700,
+            "transaction_account": {"id": 1100001, "type": "bank"},
+            "category": {"id": 2100014, "is_transfer": False},
+        },
+    ]
     events_per_month["2026-09"] = [
+        {
+            "id": "sav-sep",
+            "date": "2026-09-12",
+            "amount": -1000,
+            "transaction_account": {"id": 1100001, "type": "bank"},
+            "category": {"id": 2100014, "is_transfer": False},
+        },
         {
             "id": "sal-sep",
             "date": "2026-09-25",
@@ -2921,23 +2918,18 @@ def test_savings_planned_chain_future_lag_uses_planned(tmp_path, monkeypatch):
     aug = partner("2026-08")
     sep = partner("2026-09")
     oct_ = partner("2026-10")
-    # Current month: real savings-only delta Ã¢â‚¬â€ no Aug savings txns Ã¢â€ â€™ 0.0.
-    # (Old anchor-minus-month-start rule gave +2000 Ã¢â‚¬â€ that was the leak:
-    # it equated combined-checking movement with savings growth.)
-    assert aug["savings_balance"] == pytest.approx(41886.31, abs=0.01)
+    assert aug["savings_balance"] == pytest.approx(32000.0, abs=0.01)
     assert aug["savings_delta"] == pytest.approx(0.0, abs=0.01)
-    # Future month 1 lags off the REAL current delta.
+    assert aug["savings_transfer"] == pytest.approx(700.0)
+    # Single scheduled leg counts in full (old abs/2 rule gave 500).
+    assert sep["savings_transfer"] == pytest.approx(1000.0)
     assert sep["savings_delta"] is None
     assert sep["savings_planned"] == pytest.approx(6000.0, abs=0.01)
-    assert sep["savings_balance"] == pytest.approx(
-        aug["savings_balance"] + aug["savings_delta"], abs=0.01
-    )
-    # Future month 2+ lags off the prior month's PLANNED (delta is null).
+    # anchor + Aug's still-pending 700 + Sep's 1000; planned 6000 NOT added.
+    assert sep["savings_balance"] == pytest.approx(33700.0, abs=0.01)
     assert oct_["savings_delta"] is None
-    assert oct_["savings_planned"] == pytest.approx(0.0, abs=0.01)
-    assert oct_["savings_balance"] == pytest.approx(
-        sep["savings_balance"] + sep["savings_planned"], abs=0.01
-    )
+    assert oct_["savings_balance"] == pytest.approx(33700.0, abs=0.01)
+    assert sep["liquid_balance"] is None
 
 
 # -- savings_delta: savings-accounts-only (user decision 2026-08-28) ----------
@@ -2998,8 +2990,8 @@ def test_savings_delta_current_excludes_checking_noise(tmp_path, monkeypatch):
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
-        live_combined={"partner_a": 41886.31, "partner_b": 66000.0},
-        deltas_per_month={
+        savings_anchor={"partner_a": 41886.31, "partner_b": 66000.0},
+        savings_flows={
             "partner_a": {"2026-07": -2000.0},
             "partner_b": {"2026-07": 0.0},
         },
@@ -3048,8 +3040,8 @@ def test_savings_delta_past_excludes_checking_noise(tmp_path, monkeypatch):
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
     assert partner_a["savings_delta"] == pytest.approx(1000.0, abs=0.01)
@@ -3081,8 +3073,8 @@ def test_savings_delta_zero_when_no_savings_txns(tmp_path, monkeypatch):
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
-        live_combined={"partner_a": 41886.31, "partner_b": 66000.0},
-        deltas_per_month={
+        savings_anchor={"partner_a": 41886.31, "partner_b": 66000.0},
+        savings_flows={
             "partner_a": {"2026-07": 0.0},
             "partner_b": {"2026-07": 0.0},
         },
@@ -3092,15 +3084,16 @@ def test_savings_delta_zero_when_no_savings_txns(tmp_path, monkeypatch):
     assert partner_a["savings_delta"] is not None
 
 
-def test_chain_back_walk_deltas_stay_combined(tmp_path, monkeypatch):
-    """PIN: chain deltas_per_month stays combined; displayed delta savings-only.
+def test_chain_savings_walk_is_savings_only_and_undoes_current_month(tmp_path, monkeypatch):
+    """PIN: savings walk = savings accounts only, current month undone.
 
-    One +3000 on CHECKING, one -2000 on SAVINGS during July 2026.
-      chain delta[2026-07] (internal, combined) = 3000 + (-2000) = 1000
-      -> balance[2026-07] = anchor - 1000 = 41886.31 - 1000 = 40886.31
-      savings_delta[2026-07] (field, savings-only) = -2000
-    If the chain delta accidentally went savings-only, the balance would
-    come out 43886.31 -- this test catches that invariant break.
+    July: +3000 on CHECKING, -2000 on SAVINGS. August (current, month to
+    date): +1000 on CHECKING, +500 on SAVINGS.
+      savings end[Jul] = 32000 - 500 = 31500   (checking never counts)
+      liquid  end[Jul] = 41886.31 - 1500 = 40386.31
+      savings_delta[Jul] = -2000, savings_delta[Aug] = +500
+    Dropping the current month's flow (the old off-by-one) would give
+    32000 / 41886.31.
     """
     monkeypatch.setattr(storage, "PRIVATE_DATA_DIR", tmp_path)
     from budget_api.services.bills_builder import build_bills_chain
@@ -3124,6 +3117,22 @@ def test_chain_back_walk_deltas_stay_combined(tmp_path, monkeypatch):
             "category": {"id": 2100014, "is_transfer": False},
         },
     ]
+    transactions_per_month["2026-08"] = [
+        {
+            "amount": 1000,
+            "date": "2026-08-10",
+            "status": "posted",
+            "transaction_account": {"id": 1100001, "type": "bank"},
+            "category": {"id": 2100003, "is_transfer": False},
+        },
+        {
+            "amount": 500,
+            "date": "2026-08-12",
+            "status": "posted",
+            "transaction_account": {"id": 1100002, "type": "savings"},
+            "category": {"id": 2100014, "is_transfer": False},
+        },
+    ]
     snapshots = build_bills_chain(
         months=months,
         events_per_month=events_per_month,
@@ -3137,10 +3146,16 @@ def test_chain_back_walk_deltas_stay_combined(tmp_path, monkeypatch):
     jul = next(
         p for p in snapshots["2026-07"]["partners"] if p["partner"] == "Fixture A"
     )
-    # Back-walk used the COMBINED delta (1000), not the savings-only one.
-    assert jul["savings_balance"] == pytest.approx(41886.31 - 1000, abs=0.01)
-    # Displayed delta is savings-only.
+    aug = next(
+        p for p in snapshots["2026-08"]["partners"] if p["partner"] == "Fixture A"
+    )
+    assert jul["savings_balance"] == pytest.approx(31500.0, abs=0.01)
+    assert jul["liquid_balance"] == pytest.approx(40386.31, abs=0.01)
     assert jul["savings_delta"] == pytest.approx(-2000.0, abs=0.01)
+    assert aug["savings_balance"] == pytest.approx(32000.0, abs=0.01)
+    assert aug["savings_balance"] - jul["savings_balance"] == pytest.approx(
+        aug["savings_delta"], abs=0.01
+    )
 
 # -- current-month CC payments: posted truth vs m-1 estimate -----------------
 # Regression 2026-09-15: the status bar showed only the scheduled CC-Payment
@@ -3210,8 +3225,8 @@ def test_build_bills_snapshot_current_cc_unscheduled_posted_counts():
         account_catalog=ACCOUNT_CATALOG,
         prior_transactions=prior_txns,
         prior_events=[],
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
     assert partner_a["real_cc_bill"] == pytest.approx(34739.93, abs=0.01)
@@ -3259,8 +3274,8 @@ def test_build_bills_snapshot_current_cc_no_event_posted_only():
         account_catalog=ACCOUNT_CATALOG,
         prior_transactions=prior_txns,
         prior_events=[],
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     partner_b = next(p for p in snapshot["partners"] if p["partner"] == "Fixture B")
     assert partner_b["real_cc_bill"] == pytest.approx(11022.21, abs=0.01)
@@ -3308,8 +3323,8 @@ def test_build_bills_snapshot_current_cc_event_only_legacy_path():
         account_catalog=ACCOUNT_CATALOG,
         prior_transactions=prior_txns,
         prior_events=[],
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
     assert partner_a["real_cc_bill"] == 12500
@@ -3361,8 +3376,8 @@ def test_build_bills_snapshot_m1_estimate_posted_plus_scheduled():
         account_catalog=ACCOUNT_CATALOG,
         prior_transactions=prior_txns,
         prior_events=prior_events,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
         today=PINNED_NOW,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
@@ -3426,8 +3441,8 @@ def test_build_bills_snapshot_m1_classification_uses_injected_today():
         account_catalog=ACCOUNT_CATALOG,
         prior_transactions=prior_txns,
         prior_events=prior_events,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
         today=date(2026, 9, 15),
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")

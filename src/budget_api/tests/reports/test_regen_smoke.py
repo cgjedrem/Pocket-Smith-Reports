@@ -130,8 +130,8 @@ def test_bills_rebuild_emits_schema7_and_partner_id():
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     assert snapshot["schema_version"] == 7
     assert {p["partner_id"] for p in snapshot["partners"]} == {

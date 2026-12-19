@@ -253,21 +253,30 @@ budget zone: planned envelope + actual fill.
     Never a silent 0, never a planned fallback posing as actual.
   - Savings accounts resolve fine but no txns posted → `0.0` is CORRECT
     (nothing saved).
-- **Future months**: `null` — no reality exists yet. Only `savings_planned`
-  is populated. (The lag chain in §12 consumes `savings_planned` for
-  future months; for the first future month it consumes the current
-  month's REAL savings-only delta — the anchor is current reality, and
-  savings-only flow is just the part that landed in savings.)
+- **Future months**: `null` — no reality exists yet.
 
-**Chain/delta split (subtle):** the chain's internal `deltas_per_month`
-(balance back-walk plumbing, §12) stays **combined bills+savings** flow —
-the chain invariant `balance[m+1] = balance[m] + delta[m]` holds for
-combined balances. The *displayed* `savings_delta` field is savings-only
-for both current and past months. Two different numbers, two purposes.
+**Savings model (revised 2026-12-19, supersedes the 2026-08-04 combined
+metric and the combined back-walk):**
 
-**FE rendering:** savings box shows planned as the envelope and delta as
-the fill (budget-zone pattern). `null` delta (future months, missing
-anchor) → fill hidden, envelope still shown.
+- `savings_balance` = the partner's SAVINGS accounts only. Checking never
+  counts. Current = live balance. Past = month-END balance:
+  `live − Σ savings flow of every later month, current month included`.
+  So `savings_balance[m] − savings_balance[m−1] == savings_delta[m]`.
+- Future `savings_balance[m]` = `savings_balance[m−1]` + scheduled
+  `savings_transfer[m]` (+ the current month's still-pending scheduled
+  transfers for the first future month). `savings_planned` ("left after
+  bills") is NOT savings and never feeds the balance.
+- `savings_transfer` = the plan: net of the month's savings-bucket events,
+  one leg per transfer, + = into savings. Posted reality is `savings_delta`.
+- `liquid_balance` = total liquid money, checking + savings accounts.
+  Current = live, past = month-end (same walk on combined flows),
+  future = `null`.
+- A sync rebuilds only its window; `scripts/rebuild_savings_fields.py`
+  patches these fields into older snapshots from disk.
+
+**FE rendering:** savings box shows the scheduled transfer as the envelope
+and delta as the fill; "left after bills" and "Liquid total" are separate
+lines. `null` delta (future months, missing anchor) → fill hidden.
 
 **Signed.** Positive delta = savings grew this month. Negative = net
 outflow (pull from savings). Zero on the 1st of the current month before

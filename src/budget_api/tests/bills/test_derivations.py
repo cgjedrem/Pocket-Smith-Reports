@@ -22,7 +22,9 @@ from budget_api.services.bills_derivations import (
     compute_scheduled_cc_bill,
     compute_salary,
     compute_savings_balance_current,
-    compute_savings_balance_past,
+    compute_liquid_balance_current,
+    compute_month_end_balances,
+    compute_scheduled_savings_transfer,
     compute_status,
 )
 
@@ -143,35 +145,84 @@ def test_compute_savings_balance_current_returns_none_when_no_bills():
     assert compute_savings_balance_current("partner_a", mappings, CATALOG_LIVE) is None
 
 
-def test_compute_savings_balance_current_sums_bills_and_savings():
-    # checking + both savings, cc excluded
+def test_compute_savings_balance_current_sums_savings_accounts_only():
+    # both savings accounts; checking + cc never count
     result = compute_savings_balance_current(
         "partner_a", MAPPINGS_WITH_PARTNERS, CATALOG_LIVE
     )
-    assert result == pytest.approx(13886.31 + 2.0 + 28.71)
+    assert result == pytest.approx(2.0 + 28.71)
 
 
 def test_compute_savings_balance_current_handles_no_savings_accounts():
-    # bills only, no savings mapped â†’ bills balance, NOT None
+    # bills only, no savings mapped → 0.0 (legit state), NOT None
     result = compute_savings_balance_current(
         "partner_b", MAPPINGS_WITH_PARTNERS, CATALOG_LIVE
     )
-    assert result == pytest.approx(32148.76)
+    assert result == 0.0
 
 
-# -- compute_savings_balance_past -------------------------------------------
-
-
-def test_compute_savings_balance_past_subtracts_delta():
-    # single back-walk step: balance[m] = balance[m+1] - delta[m]
-    deltas = {"2026-07": 8920.61, "2026-06": -11872.68}
-    assert compute_savings_balance_past(13917.02, "2026-07", deltas) == pytest.approx(
-        4996.41
+def test_compute_liquid_balance_current_sums_bills_and_savings():
+    # checking + both savings, cc excluded
+    result = compute_liquid_balance_current(
+        "partner_a", MAPPINGS_WITH_PARTNERS, CATALOG_LIVE
     )
-    assert compute_savings_balance_past(4996.41, "2026-06", deltas) == pytest.approx(
-        16869.09
-    )
+    assert result == pytest.approx(13886.31 + 2.0 + 28.71)
+    assert compute_liquid_balance_current("nobody", MAPPINGS_WITH_PARTNERS, CATALOG_LIVE) is None
 
+
+# -- compute_month_end_balances ----------------------------------------------
+
+
+def test_compute_month_end_balances_undoes_current_month_flow():
+    # live 23531 on Dec 19 with +1000 already posted in Dec:
+    # Nov END = 22531 (not 23531 - Nov flow), Oct END = 21531.
+    flows = {"2026-10": 1000.0, "2026-11": 1000.0, "2026-12": 1000.0}
+    result = compute_month_end_balances(23531.0, "2026-12", flows)
+    assert result == {
+        "2026-11": pytest.approx(22531.0),
+        "2026-10": pytest.approx(21531.0),
+    }
+
+
+def test_compute_month_end_balances_adjacent_months_differ_by_later_flow():
+    flows = {"2026-09": 801.0, "2026-10": 1842.0, "2026-11": 1513.0, "2026-12": -40.0}
+    result = compute_month_end_balances(4118.0, "2026-12", flows)
+    assert result["2026-11"] == pytest.approx(4158.0)
+    assert result["2026-11"] - result["2026-10"] == pytest.approx(flows["2026-11"])
+    assert result["2026-10"] - result["2026-09"] == pytest.approx(flows["2026-10"])
+    assert "2026-08" not in result
+
+
+def test_compute_month_end_balances_crosses_year_and_stops_at_gap():
+    flows = {"2026-10": 5.0, "2026-12": 10.0, "2027-01": 20.0}
+    result = compute_month_end_balances(100.0, "2027-01", flows)
+    # Dec end = 80; Nov missing → walk stops, Oct not derivable
+    assert result == {"2026-12": pytest.approx(80.0)}
+    assert compute_month_end_balances(100.0, "2027-01", {}) == {}
+
+
+# -- compute_scheduled_savings_transfer --------------------------------------
+
+
+def _acct(event):
+    return event["acct"]
+
+
+def test_scheduled_savings_transfer_single_checking_leg_counts_in_full():
+    # only the checking side is scheduled (-1000) → 1000 into savings, not 500
+    events = [{"amount": -1000.0, "acct": "chk"}]
+    assert compute_scheduled_savings_transfer(events, {"sav"}, _acct) == 1000.0
+
+
+def test_scheduled_savings_transfer_both_legs_counted_once():
+    events = [{"amount": -1000.0, "acct": "chk"}, {"amount": 1000.0, "acct": "sav"}]
+    assert compute_scheduled_savings_transfer(events, {"sav"}, _acct) == 1000.0
+
+
+def test_scheduled_savings_transfer_withdrawal_is_negative_and_empty_is_zero():
+    events = [{"amount": -300.0, "acct": "sav"}, {"amount": 300.0, "acct": "chk"}]
+    assert compute_scheduled_savings_transfer(events, {"sav"}, _acct) == -300.0
+    assert compute_scheduled_savings_transfer([], {"sav"}, _acct) == 0.0
 
 # -- compute_estimated_cc_bill -----------------------------------------------
 #

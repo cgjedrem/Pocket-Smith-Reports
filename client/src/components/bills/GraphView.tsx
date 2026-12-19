@@ -84,6 +84,8 @@ interface ChartRow {
   savingsBalance: number;
   // F2 §13 revised: null on future / missing live anchor → bar skipped.
   savingsDelta: number | null;
+  // Total liquid money (checking + savings); null on future months.
+  liquidBalance: number | null;
   // raw for tooltips
   realBills: number | null;
   realCcBill: number | null;
@@ -105,6 +107,7 @@ const zeroRow = (label: string): ChartRow => ({
   budget: null,
   savingsBalance: 0,
   savingsDelta: null,
+  liquidBalance: null,
   realBills: null,
   realCcBill: null,
 });
@@ -127,6 +130,7 @@ const mapToRow = (p: PartnerEconomy, label: string): ChartRow => ({
   budget: p.budget,
   savingsBalance: p.savingsBalance,
   savingsDelta: p.savingsDelta,
+  liquidBalance: p.liquidBalance ?? null,
   realBills: p.realBills,
   realCcBill: p.realCcBill,
 });
@@ -283,6 +287,7 @@ function combineRows(label: string, parts: ChartRow[]): ChartRow {
     budget: sumNullable((r) => r.budget),
     savingsBalance: sum((r) => r.savingsBalance),
     savingsDelta: sumNullable((r) => r.savingsDelta),
+    liquidBalance: sumNullable((r) => r.liquidBalance),
     realBills: sumNullable((r) => r.realBills),
     realCcBill: sumNullable((r) => r.realCcBill),
   };
@@ -379,8 +384,9 @@ function SavingsChart({ data }: { data: ChartRow[] }) {
       <div className="mb-2">
         <h3 className="text-sm font-semibold">Savings balance</h3>
         <p className="text-xs text-muted-foreground">
-          Line = cumulative savings balance. Bars = monthly delta
-          (green grew, red drained).
+          Solid line = savings accounts. Dashed line = total liquid money
+          (checking + savings). Bars = monthly savings delta (green grew,
+          red drained). Future months add scheduled transfers only.
         </p>
       </div>
       <ResponsiveContainer width="100%" height={300}>
@@ -408,6 +414,17 @@ function SavingsChart({ data }: { data: ChartRow[] }) {
             strokeWidth={2}
             dot={{ r: 3, fill: C.savings }}
           />
+          <Line
+            type="monotone"
+            dataKey="liquidBalance"
+            name="Liquid total"
+            stroke={C.savings}
+            strokeOpacity={0.55}
+            strokeWidth={2}
+            strokeDasharray="5 4"
+            dot={false}
+            connectNulls={false}
+          />
         </ComposedChart>
       </ResponsiveContainer>
     </div>
@@ -422,7 +439,10 @@ const SavingsTooltip = ({ active, payload, label }: any) => {
     <div className="rounded-md border bg-popover p-3 text-xs shadow-md">
       <div className="mb-1 font-semibold">{label}</div>
       <div className="space-y-0.5">
-        <div>Balance: <span className="font-medium">{kr(row.savingsBalance)}</span></div>
+        <div>Savings: <span className="font-medium">{kr(row.savingsBalance)}</span></div>
+        {row.liquidBalance != null ? (
+          <div>Liquid total: <span className="font-medium">{kr(row.liquidBalance)}</span></div>
+        ) : null}
         {row.savingsDelta != null ? (
           <div className={row.savingsDelta >= 0 ? "text-income" : "text-shortfall"}>
             {row.savingsDelta >= 0 ? "Grew: " : "Drained: "}{kr(Math.abs(row.savingsDelta))}

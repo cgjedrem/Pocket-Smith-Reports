@@ -154,6 +154,7 @@ export function EconomyBar({
     savingsContributionLabel,
     savingsPlannedLabel,
     savingsDeltaLabel,
+    liquidBalanceLabel,
     realBills,
     realBillsLabel,
     realCcBill,
@@ -581,8 +582,8 @@ export function EconomyBar({
 
           {/* Bottom: vertical envelope+fill bar (left) + label/value
               to the right. Mirrors the budget zone's envelope/fill
-              pattern: the track is the savings balance, the envelope
-              marker is the planned savings (budget width analog), and
+              pattern: the track is the savings balance (savings accounts
+              only), the envelope marker is the scheduled transfer, and
               the fill is the actual delta growing bottom→top. Null
               delta → fill + value hidden, envelope still shown. */}
           <div className="flex flex-1 items-stretch gap-2 pl-1.5 pr-6">
@@ -633,7 +634,7 @@ export function EconomyBar({
                 </span>
               ) : (
                 <span className="text-[10px] tabular-nums text-foreground/45">
-                  planned {savingsPlannedLabel}
+                  left after bills {savingsPlannedLabel}
                 </span>
               )}
             </div>
@@ -644,6 +645,16 @@ export function EconomyBar({
           <span className="pl-1.5 text-[10px] tabular-nums text-foreground/45">
             Scheduled transfer: {savingsContributionLabel}
           </span>
+          {/* Total liquid money = checking + savings accounts. Hidden on
+              future months / pre-field snapshots (no honest figure). */}
+          {liquidBalanceLabel ? (
+            <span
+              className="pl-1.5 text-[10px] tabular-nums text-foreground/60"
+              data-testid="liquid-total"
+            >
+              Liquid total: {liquidBalanceLabel}
+            </span>
+          ) : null}
         </div>
       </div>
     </div>
