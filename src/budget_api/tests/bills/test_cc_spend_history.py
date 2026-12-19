@@ -239,7 +239,7 @@ def build_source(value, acquisition=None):
     return build_bills_snapshot(month=value["month"], events=[], transactions=value["transactions"],
         account_mappings=value["account_mappings"], category_roles=value["category_roles"],
         category_catalog=value["category_catalog"], account_catalog=value["account_catalog"],
-        prior_events=[], prior_transactions=[], live_combined=None, deltas_per_month=None,
+        prior_events=[], prior_transactions=[], savings_anchor=None, savings_flows=None,
         today=date(2026, 8, 2), acquisition=acquisition)
 
 

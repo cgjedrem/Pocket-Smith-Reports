@@ -704,8 +704,9 @@ describe("mapPartnerToEconomy", () => {
     });
     expect(p.savingsPlanned).toBe(3_000);
     expect(p.savingsPlannedLabel).toBe("3,000 kr");
-    // Envelope = planned / balance = 3000/32000 = 9.375%.
-    expect(p.bar.savingsPlannedWidth).toBe("9.375%");
+    // Envelope = scheduled transfer / balance = 5000/32000 = 15.625%
+    // ("left after bills" 3000 is not savings and is not the envelope).
+    expect(p.bar.savingsPlannedWidth).toBe("15.625%");
     // Fill = |delta| / balance = 2000/32000 = 6.25%.
     expect(p.bar.savingsDeltaWidth).toBe("6.25%");
     expect(p.savingsDeltaLabel).toBe("+2,000 kr");
@@ -740,10 +741,10 @@ describe("mapPartnerToEconomy", () => {
     expect(p.bar.savingsDeltaTone).toBe("neutral");
     expect(p.savingsDeltaLabel).toBe("");
     // Envelope unaffected by null delta.
-    expect(p.bar.savingsPlannedWidth).toBe("9.375%");
+    expect(p.bar.savingsPlannedWidth).toBe("15.625%");
   });
 
-  it("treats savings_planned 0 as 'no plan known' → empty envelope", () => {
+  it("envelope follows the scheduled transfer, not savings_planned", () => {
     // Old on-disk snapshots lack savings_planned → BE defaults 0.0.
     const p = mapPartnerToEconomy({
       partner: "X",
@@ -766,8 +767,40 @@ describe("mapPartnerToEconomy", () => {
       status: "covered",
       events: [],
     });
-    expect(p.bar.savingsPlannedWidth).toBe("0%");
+    // savings_planned 0 but transfer 5000 → 5000/32000.
+    expect(p.bar.savingsPlannedWidth).toBe("15.625%");
     expect(p.savingsPlannedLabel).toBe("0 kr");
+  });
+
+  it("maps liquid_balance (checking + savings); null/absent → hidden label", () => {
+    const base = {
+      partner: "X",
+      partner_id: "partner_x",
+      partner_slot: "a" as const,
+      salary: 42_000,
+      bills: 15_500,
+      planned_cc_buys: 0,
+      everyday_budget: 0,
+      savings_transfer: 1_000,
+      savings_planned: 3_000,
+      savings_delta: 1_000,
+      savings_balance: 23_531,
+      estimated_cc_bill: null,
+      real_bills: null,
+      real_cc_bill: 9_800,
+      cc_usage: 0,
+      budget_usage: 0,
+      net: 16_700,
+      status: "covered" as const,
+      events: [],
+    };
+    const withLiquid = mapPartnerToEconomy({ ...base, liquid_balance: 90_151 });
+    expect(withLiquid.savingsBalance).toBe(23_531);
+    expect(withLiquid.liquidBalance).toBe(90_151);
+    expect(withLiquid.liquidBalanceLabel).toBe("90,151 kr");
+    const without = mapPartnerToEconomy(base);
+    expect(without.liquidBalance).toBeNull();
+    expect(without.liquidBalanceLabel).toBe("");
   });
 
   it("passes cc_usage_by_category through as ccUsageByCategory (F2 grid R3)", () => {

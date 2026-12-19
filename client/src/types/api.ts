@@ -240,8 +240,8 @@ export interface EconomyBarView {
   budgetFillTone: "income" | "warning" | "shortfall";
   // F2 §13 revised: savings box is an envelope+fill pair (same mental
   // model as the budget zone).
-  // savingsPlannedWidth = planned envelope = planned / savingsBalance,
-  // clamped [0, 100] — the track's upper bound.
+  // savingsPlannedWidth = envelope = scheduled savings transfer /
+  // savingsBalance, clamped [0, 100] — plan vs the actual-delta fill.
   savingsPlannedWidth: string;
   // savingsDeltaWidth = |delta| / savingsBalance clamped [0, 100].
   // Used as a CSS height on the bottom-anchored fill.
@@ -287,6 +287,9 @@ export interface PartnerEconomy {
   // current = growth since the 1st. Null on future months / missing
   // live anchor → fill hidden, envelope still shown.
   savingsDelta: number | null;
+  /** Total liquid money (checking + savings accounts). Null on future
+   * months and pre-field snapshots → line hidden. */
+  liquidBalance?: number | null;
   net: number;
   status: F2EconomyStatus;
   /** BE planned_cc_buys passthrough: sum of this partner's scheduled
@@ -315,6 +318,8 @@ export interface PartnerEconomy {
   // F2-C: delta formatted with explicit + or − sign.
   // Empty string when delta is null (fill + value hidden).
   savingsDeltaLabel: string;
+  /** formatKr(liquidBalance); "" when null (line hidden). */
+  liquidBalanceLabel?: string;
   bar: EconomyBarView;
 }
 

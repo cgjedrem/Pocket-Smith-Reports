@@ -297,6 +297,25 @@ describe("EconomyBar — savings box (F2-C)", () => {
     ).toBeNull();
     // Δ value hidden; planned label shown instead.
     expect(screen.queryByText("+2,000 kr")).toBeNull();
-    expect(screen.getByText(/planned 3,000 kr/i)).toBeInTheDocument();
+    expect(screen.getByText(/left after bills 3,000 kr/i)).toBeInTheDocument();
+  });
+
+  it("shows the liquid total (checking + savings) when the BE sends it", () => {
+    render(
+      <EconomyBar
+        economy={makeEconomy({
+          liquidBalance: 90_151,
+          liquidBalanceLabel: "90,151 kr",
+        })}
+      />,
+    );
+    expect(screen.getByTestId("liquid-total")).toHaveTextContent(
+      "Liquid total: 90,151 kr",
+    );
+  });
+
+  it("hides the liquid total when unknown (future / pre-field snapshot)", () => {
+    render(<EconomyBar economy={makeEconomy()} />);
+    expect(screen.queryByTestId("liquid-total")).toBeNull();
   });
 });

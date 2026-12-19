@@ -217,8 +217,8 @@ def test_build_bills_snapshot_m2_estimate_scheduled_buys_only():
         account_catalog=ACCOUNT_CATALOG,
         prior_events=prior_events,
         prior_transactions=prior_txns,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
     # December envelopes only: 5,000 + 2,200 = 7,200. November's 5,000
@@ -310,8 +310,8 @@ def test_build_bills_snapshot_m2_estimate_excludes_cc_paydown_events():
         account_catalog=ACCOUNT_CATALOG,
         prior_events=prior_events,
         prior_transactions=prior_txns,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
     # December buy envelopes: 5,200 + 3,000 = 8,200. The 30,000 CC-paydown
@@ -439,8 +439,8 @@ def test_events_not_duplicated_across_parters():
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
 
     partner_a = next(p for p in snapshot["partners"] if p["partner"] == "Fixture A")
@@ -489,8 +489,8 @@ def test_bills_count_does_not_double_count_across_parters():
         category_roles=CATEGORY_ROLES,
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
 
     # 1 bill (Fixture A's rent) + 1 buy (Fixture B's laptop) = 1 + 1.

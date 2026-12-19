@@ -202,16 +202,27 @@ class PartnerBills(BaseModel):
         default=None,
         description=(
             "Actual savings flow: signed net of posted transactions on the "
-            "partner's SAVINGS accounts, in-month. Applies to past AND "
-            "current months — checking-account activity (salary timing, "
-            "CC paydowns, reimbursements) never counts. Future: None — "
-            "no reality exists yet. None + warning when chain kwargs are "
-            "absent (standalone build). NOTE: the balance back-walk chain "
-            "internally uses combined bills+savings deltas — deliberate "
-            "split, see docs/design/f2-bills-derivations.md §13."
+            "partner's SAVINGS accounts, in-month. Past AND current months. "
+            "Future: None. Always equals savings_balance(m) - "
+            "savings_balance(m-1) for past months."
         ),
     )
-    savings_balance: float
+    savings_balance: float = Field(
+        description=(
+            "Balance of the partner's SAVINGS accounts only (checking never "
+            "counts). Past = month-end balance walked back from the live "
+            "balance; current = live; future = prior balance + scheduled "
+            "savings_transfer."
+        ),
+    )
+    liquid_balance: float | None = Field(
+        default=None,
+        description=(
+            "Total liquid money: bills (checking) + savings accounts. Past = "
+            "month-end, current = live, future = None. None also on "
+            "snapshots written before the field existed."
+        ),
+    )
     estimated_cc_bill: float | None
     real_cc_bill: float | None
     real_bills: float | None = Field(
