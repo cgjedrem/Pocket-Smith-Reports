@@ -1346,7 +1346,13 @@ def build_bills_snapshot(
                 # partner's share comes off the settlement.
                 typical = split_config.get("typical")
                 if is_future and typical is not None:
-                    others = sum(v for k, v in typical.items() if k != p["partner_id"])
+                    # Only the part of the other partner's usual spending
+                    # that is not already scheduled (and so already counted).
+                    others = sum(
+                        max(v - (paid.get(k) or 0.0), 0.0)
+                        for k, v in typical.items()
+                        if k != p["partner_id"]
+                    )
                     cut = others * shares[p["partner_id"]] / 100.0
                     p["common_settlement_low"] = own["settlement"] - cut
                     if p["everyday_budget"] is not None:
