@@ -838,6 +838,16 @@ describe("mapPartnerToEconomy", () => {
     expect(owes.commonSplitLabel).toBe("paid 0 kr · share 10,198 kr · owes 10,198 kr");
     expect(owes.commonSettlementInLabel).toBe("");
     expect(without.commonSplitLabel).toBe("");
+    expect(without.yearlyPotsLabel).toBe("");
+    expect(
+      mapPartnerToEconomy({
+        ...base,
+        yearly_pots: [
+          { name: "Trips", annual: 44_000, spent: 1_200, remaining: 42_800 },
+          { name: "Pets", annual: 4_950, spent: 0, remaining: 4_950 },
+        ],
+      }).yearlyPotsLabel,
+    ).toBe("Trips 1,200 of 44,000 kr · Pets 0 of 4,950 kr");
     // Future months: settlement and budget shown as a low-to-high range.
     const ranged = mapPartnerToEconomy({
       ...base,

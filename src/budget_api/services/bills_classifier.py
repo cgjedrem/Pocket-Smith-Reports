@@ -48,7 +48,9 @@ def classify_event(
     - excluded=true account → "excluded"
     - no local type override → "excluded"
     - is_transfer=true category → "excluded"
-    - (checking, spend) → "bill"
+    - (checking, spend | personal_spend | investment) → "bill"
+      (2026-12-19: a scheduled student-loan payment or fund purchase from
+      the checking account leaves the account like any other bill)
     - (cc, spend) → "buy"
     - (savings, savings) → "savings"
     - (checking, income) → "salary"
@@ -90,7 +92,7 @@ def classify_event(
         return "excluded"
 
     # Bucket by (local_type, role).
-    if local_type == "checking" and role == "spend":
+    if local_type == "checking" and role in ("spend", "personal_spend", "investment"):
         return "bill"
     # CC account: any non-transfer, non-savings role is a scheduled CC buy
     # (user 2026-08-30: "include ALL scheduled cc buys" — personal_spend

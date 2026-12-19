@@ -156,6 +156,7 @@ export function EconomyBar({
     savingsDeltaLabel,
     liquidBalanceLabel,
     commonSplitLabel,
+    yearlyPotsLabel,
     commonSettlementInLabel,
     realBills,
     realBillsLabel,
@@ -234,6 +235,18 @@ export function EconomyBar({
           <span className="font-medium text-foreground/75">Common split:</span>{" "}
           {commonSplitLabel}
           {commonSettlementInLabel ? ` · ${commonSettlementInLabel}` : ""}
+        </p>
+      ) : null}
+
+      {yearlyPotsLabel ? (
+        <p
+          className="text-[11px] tabular-nums text-foreground/60"
+          data-testid="yearly-pots"
+        >
+          <span className="font-medium text-foreground/75">
+            Yearly pots (spent of pot):
+          </span>{" "}
+          {yearlyPotsLabel}
         </p>
       ) : null}
 

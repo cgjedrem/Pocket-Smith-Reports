@@ -296,6 +296,17 @@ counted (they are how the partners settle). Scheduled events are
 the only future input, so a partner with no scheduled common spending looks
 like they owe their full share until real transactions post.
 
+**Checking-account bills (2026-12-19):** scheduled events on a checking
+account count as bills for roles `spend`, `personal_spend` (student loan) and
+`investment` (fund purchase). `everyday_budget(m)` also subtracts m+1's
+scheduled transfer into savings.
+
+**Yearly pots (2026-12-19):** `yearly_pots.json` (`{year, pots: [{name,
+partner_id, annual, category_ids}]}`) adds `yearly_pots` per partner on that
+year's snapshots: `spent` = the partner's cost in the pot's categories from
+January through the snapshot month (capped at the current month), split
+categories at the partner's share; `remaining = annual − spent`.
+
 **FE rendering:** savings box shows the scheduled transfer as the envelope
 and delta as the fill; "left after bills" and "Liquid total" are separate
 lines. `null` delta (future months, missing anchor) → fill hidden.

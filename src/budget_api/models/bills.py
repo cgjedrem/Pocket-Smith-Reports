@@ -159,6 +159,15 @@ class BillsEvent(BaseModel):
     is_matched: bool | None = None
 
 
+class YearlyPot(BaseModel):
+    """A yearly spending pot (trips, pets, ...) and how much is used."""
+
+    name: str
+    annual: float
+    spent: float
+    remaining: float
+
+
 class PartnerBills(BaseModel):
     """Per-partner derived fields for the bills dashboard."""
 
@@ -252,6 +261,15 @@ class PartnerBills(BaseModel):
             "future months, None for past months. Already included in net, "
             "savings_planned and status. everyday_budget includes this "
             "month's own common_settlement for current/future months."
+        ),
+    )
+    yearly_pots: list[YearlyPot] | None = Field(
+        default=None,
+        description=(
+            "Yearly pots from yearly_pots.json for the snapshot's year: "
+            "spent = the partner's cost in the pot's categories from January "
+            "through this month (not past the current month); split "
+            "categories count at the partner's share. None when no pots."
         ),
     )
     common_settlement_low: float | None = Field(

@@ -467,6 +467,71 @@ def _common_direct_spend(
     return {p: max(v, 0.0) for p, v in spend.items()}
 
 
+def load_yearly_pots() -> dict[str, Any] | None:
+    """Yearly spending pots from yearly_pots.json (private data dir).
+
+    {"year": 2027, "pots": [{"name", "partner_id", "annual",
+    "category_ids": [...]}]}. None when missing or malformed (never
+    raises — the bills page must still build).
+    """
+    path = storage.PRIVATE_DATA_DIR / "yearly_pots.json"
+    try:
+        raw = storage.read_json(path) if path.exists() else None
+        if not isinstance(raw, dict):
+            return None
+        pots = [
+            {
+                "name": str(p["name"]),
+                "partner_id": str(p["partner_id"]),
+                "annual": float(p["annual"]),
+                "category_ids": {int(c) for c in p["category_ids"]},
+            }
+            for p in raw["pots"]
+        ]
+        return {"year": int(raw["year"]), "pots": pots}
+    except (json.JSONDecodeError, OSError, KeyError, TypeError, ValueError):
+        return None
+
+
+def _pot_cost_for_month(
+    pot: dict[str, Any],
+    posted: list[dict],
+    month: str,
+    account_mappings: dict[str, Any],
+    split_config: dict[str, Any] | None,
+) -> float:
+    """What one month cost the pot's owner in the pot's categories.
+
+    A category in the common split costs the owner their share of what
+    the household paid; any other category costs what the owner paid.
+    Refunds and reimbursements received net off.
+    """
+    split_ids = split_config["category_ids"] if split_config else set()
+    share = (
+        split_config["shares"].get(pot["partner_id"], 100.0) / 100.0
+        if split_config
+        else 1.0
+    )
+    cost = 0.0
+    for t in posted:
+        if not (t.get("date") or "").startswith(f"{month}-"):
+            continue
+        cat_id = (t.get("category") or {}).get("id")
+        if cat_id not in pot["category_ids"]:
+            continue
+        acct = account_mappings["accounts"].get(
+            str((t.get("transaction_account") or {}).get("id", "")), {}
+        )
+        if acct.get("excluded", True) or not acct.get("partner_id"):
+            continue
+        amount = -float(t.get("amount", 0))
+        if cat_id in split_ids:
+            cost += amount * share
+        elif acct["partner_id"] == pot["partner_id"]:
+            cost += amount
+    return cost
+
+
 def _cc_payment_category_id(
     account_mappings: dict[str, Any],
     category_catalog: list[dict],
@@ -779,6 +844,19 @@ def build_bills_snapshot(
                 bills_derivations.compute_salary(next_classified, partner_label),
                 bills_derivations.compute_bills(next_no_ccpay, partner_label),
                 planned_cc_buys,
+            )
+            # Money already promised to savings next month is not card
+            # allowance (2026-12-19): subtract m+1's scheduled transfer
+            # INTO savings. A scheduled withdrawal does not add allowance.
+            everyday_budget -= max(
+                bills_derivations.compute_scheduled_savings_transfer(
+                    [e for e in next_classified if e.get("type") == "savings"],
+                    set(map(str, savings_acct_ids)),
+                    lambda e: bills_classifier.resolve_event_account_id(
+                        e, account_catalog
+                    ),
+                ),
+                0.0,
             )
 
         # Scheduled savings transfer = the PLAN: net of this month's
@@ -1467,6 +1545,7 @@ def build_bills_chain(
     acquisitions: dict[str, MonthAcquisition] | None = None,
     economy_context: EconomyContext | None = None,
     split_config: dict[str, Any] | None = None,
+    yearly_pots: dict[str, Any] | None = None,
 ) -> dict[str, dict]:
     """Build the full savings chain in one pass. Caller writes to disk.
 
@@ -1611,5 +1690,51 @@ def build_bills_chain(
         for w in month_warnings:
             if w not in warnings:
                 warnings.append(w)
+
+    # Yearly pots: spent so far in the pot's year, through each snapshot's
+    # month (never past the current month — future months show spend to
+    # date). Months outside the chain window are read from disk.
+    if yearly_pots is not None:
+        current = _current_month(today)
+        cost_cache: dict[tuple[str, str], float] = {}
+
+        def month_cost(pot: dict[str, Any], month: str) -> float:
+            key = (pot["name"], month)
+            if key not in cost_cache:
+                txns = transactions_per_month.get(month)
+                if txns is None:
+                    path = storage.monthly_ps_raw_path(month)
+                    try:
+                        txns = storage.read_json(path) if path.exists() else []
+                    except (json.JSONDecodeError, OSError):
+                        txns = []
+                cost_cache[key] = _pot_cost_for_month(
+                    pot, _filter_posted(txns or []), month, account_mappings, split_config
+                )
+            return cost_cache[key]
+
+        year = yearly_pots["year"]
+        for m, snapshot in snapshots.items():
+            if not m.startswith(f"{year}-"):
+                continue
+            last = min(m, current)
+            months_done = [
+                f"{year}-{i:02d}" for i in range(1, 13) if f"{year}-{i:02d}" <= last
+            ]
+            for partner in snapshot["partners"]:
+                rows = []
+                for pot in yearly_pots["pots"]:
+                    if pot["partner_id"] != partner["partner_id"]:
+                        continue
+                    spent = sum(month_cost(pot, mm) for mm in months_done)
+                    rows.append(
+                        {
+                            "name": pot["name"],
+                            "annual": pot["annual"],
+                            "spent": spent,
+                            "remaining": pot["annual"] - spent,
+                        }
+                    )
+                partner["yearly_pots"] = rows or None
 
     return snapshots

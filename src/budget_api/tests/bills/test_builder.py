@@ -3712,3 +3712,88 @@ def test_common_split_range_uses_other_partners_typical_spend(tmp_path, monkeypa
     assert sep_b["common_settlement_low"] == pytest.approx(-2000)
     # Current month: no range.
     assert partner("2026-08", "partner_a")["common_settlement_low"] is None
+
+
+def test_everyday_budget_subtracts_next_months_savings_transfer(tmp_path, monkeypatch):
+    """Money promised to savings next month is not card allowance."""
+    from budget_api.services.bills_builder import build_bills_chain
+
+    monkeypatch.setattr(storage, "PRIVATE_DATA_DIR", tmp_path)
+
+    def run(with_transfer: bool) -> float:
+        sep = [
+            {"id": "sal", "date": "2026-09-15", "amount": 10000,
+             "transaction_account": {"id": 1100001, "type": "bank"},
+             "category": {"id": 2100013, "is_transfer": False}},
+        ]
+        if with_transfer:
+            sep.append(
+                {"id": "sav", "date": "2026-09-15", "amount": -1500,
+                 "transaction_account": {"id": 1100001, "type": "bank"},
+                 "category": {"id": 2100014, "is_transfer": False}}
+            )
+        snaps = build_bills_chain(
+            months=["2026-08", "2026-09"],
+            events_per_month={"2026-08": [], "2026-09": sep},
+            transactions_per_month={"2026-08": [], "2026-09": []},
+            account_mappings=ACCOUNT_MAPPINGS,
+            category_roles=CATEGORY_ROLES,
+            category_catalog=CATEGORY_CATALOG,
+            account_catalog=ACCOUNT_CATALOG,
+            warnings=[],
+            today=PINNED_NOW,
+        )
+        a = next(p for p in snaps["2026-08"]["partners"] if p["partner_id"] == "partner_a")
+        return a["everyday_budget"]
+
+    assert run(False) - run(True) == pytest.approx(1500)
+
+
+def test_yearly_pots_spent_to_date(tmp_path, monkeypatch):
+    """Pot spend = owner's cost Jan..snapshot month (capped at the current
+    month); a split category counts at the owner's share."""
+    from budget_api.services.bills_builder import build_bills_chain
+
+    monkeypatch.setattr(storage, "PRIVATE_DATA_DIR", tmp_path)
+    monkeypatch.setattr(
+        storage, "monthly_ps_raw_path", lambda m: tmp_path / f"{m}_ps_raw.json"
+    )
+    common = {"id": 2100003, "is_transfer": False}
+    own = {"id": 2100011, "is_transfer": False}
+    # January is outside the chain window → read from disk.
+    (tmp_path / "2026-01_ps_raw.json").write_text(json.dumps([
+        {"id": 1, "amount": -400, "date": "2026-01-09", "status": "posted",
+         "transaction_account": {"id": 1100003}, "category": own},
+    ]))
+    aug = [
+        {"id": 2, "amount": -1000, "date": "2026-08-03", "status": "posted",
+         "transaction_account": {"id": 1100008}, "category": common},  # B paid
+        {"id": 3, "amount": -200, "date": "2026-08-04", "status": "posted",
+         "transaction_account": {"id": 1100008}, "category": own},  # B's own: not A's cost
+    ]
+    pots = {"year": 2026, "pots": [
+        {"name": "Trips", "partner_id": "partner_a", "annual": 5000.0,
+         "category_ids": {2100003, 2100011}},
+    ]}
+    snaps = build_bills_chain(
+        months=["2026-08", "2026-09"],
+        events_per_month={"2026-08": [], "2026-09": []},
+        transactions_per_month={"2026-08": aug, "2026-09": []},
+        account_mappings=ACCOUNT_MAPPINGS,
+        category_roles=CATEGORY_ROLES,
+        category_catalog=CATEGORY_CATALOG,
+        account_catalog=ACCOUNT_CATALOG,
+        warnings=[],
+        today=PINNED_NOW,
+        split_config=SPLIT_60_40,
+        yearly_pots=pots,
+    )
+    for month in ("2026-08", "2026-09"):
+        a = next(p for p in snaps[month]["partners"] if p["partner_id"] == "partner_a")
+        b = next(p for p in snaps[month]["partners"] if p["partner_id"] == "partner_b")
+        # 400 own in January + 60% of the 1000 common purchase B paid.
+        assert a["yearly_pots"] == [
+            {"name": "Trips", "annual": 5000.0, "spent": pytest.approx(1000.0),
+             "remaining": pytest.approx(4000.0)}
+        ]
+        assert b["yearly_pots"] is None

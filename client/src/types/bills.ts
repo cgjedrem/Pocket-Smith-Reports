@@ -89,6 +89,10 @@ export interface PartnerBills {
    * other partner also buys their usual common things). The plain
    * common_settlement / everyday_budget are the high end. */
   common_settlement_low?: number | null;
+  /** Yearly pots (trips, pets, ...) for the snapshot's year. */
+  yearly_pots?:
+    | { name: string; annual: number; spent: number; remaining: number }[]
+    | null;
   everyday_budget_low?: number | null;
   estimated_cc_bill: number | null;
   real_cc_bill: number | null;
