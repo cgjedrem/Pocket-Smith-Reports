@@ -274,6 +274,39 @@ metric and the combined back-walk):**
 - A sync rebuilds only its window; `scripts/rebuild_savings_fields.py`
   patches these fields into older snapshots from disk.
 
+**Common-economy split in the forecast (2026-12-19):** when
+`split_config.json` is enabled, each partner carries `common_paid` (spend in
+the split categories net of reimbursements received — past = posted, current
+= posted so far + still-scheduled, future = scheduled), `common_share`
+(household total × share %) and `common_settlement` = paid − share (+ = the
+other partner owes it). The other partner is assumed to settle the following
+month, when the card bill for the same spending falls due:
+`everyday_budget(m) += common_settlement(m)` for current/future months, and
+`net`, `savings_planned`, `status` of month m include
+`common_settlement_in` = the settlement of the month whose spending is in
+m's card-bill term: `common_settlement(m−1)` for the current and first future
+month, `common_settlement(m)` for later future months (their card-bill
+estimate is their own scheduled buys), nothing for past months. Future months also carry a range: `common_settlement_low` /
+`everyday_budget_low` subtract this partner's share of the other partner's
+typical own common purchases (average of the last 3 complete months,
+settlement payments between the partners excluded); the plain fields are the
+high end (scheduled items only). Unlike the
+reports' split, transfers flagged `is_transfer` in a split category are
+counted (they are how the partners settle). Scheduled events are
+the only future input, so a partner with no scheduled common spending looks
+like they owe their full share until real transactions post.
+
+**Checking-account bills (2026-12-19):** scheduled events on a checking
+account count as bills for roles `spend`, `personal_spend` (student loan) and
+`investment` (fund purchase). `everyday_budget(m)` also subtracts m+1's
+scheduled transfer into savings.
+
+**Yearly pots (2026-12-19):** `yearly_pots.json` (`{year, pots: [{name,
+partner_id, annual, category_ids}]}`) adds `yearly_pots` per partner on that
+year's snapshots: `spent` = the partner's cost in the pot's categories from
+January through the snapshot month (capped at the current month), split
+categories at the partner's share; `remaining = annual − spent`.
+
 **FE rendering:** savings box shows the scheduled transfer as the envelope
 and delta as the fill; "left after bills" and "Liquid total" are separate
 lines. `null` delta (future months, missing anchor) → fill hidden.
