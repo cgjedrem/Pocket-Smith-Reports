@@ -195,6 +195,24 @@ export function mapPartnerToEconomy(
       partner.savings_delta != null ? formatSignedKr(partner.savings_delta) : "",
     liquidBalanceLabel:
       partner.liquid_balance != null ? formatKr(partner.liquid_balance) : "",
+    commonSettlement: partner.common_settlement ?? null,
+    commonSplitLabel:
+      partner.common_settlement != null
+        ? `paid ${formatKr(partner.common_paid ?? 0)} · share ${formatKr(
+            partner.common_share ?? 0,
+          )} · ${
+            Math.round(partner.common_settlement) === 0
+              ? "even"
+              : partner.common_settlement > 0
+                ? `is owed ${formatKr(partner.common_settlement)}`
+                : `owes ${formatKr(Math.abs(partner.common_settlement))}`
+          }`
+        : "",
+    commonSettlementInLabel:
+      partner.common_settlement_in != null &&
+      Math.round(partner.common_settlement_in) !== 0
+        ? `${formatSignedKr(partner.common_settlement_in)} from last month's split counted in net`
+        : "",
     bar: buildBarView(partner, freeCcUsage ?? undefined),
   };
 }

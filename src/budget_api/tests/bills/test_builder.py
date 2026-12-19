@@ -3466,3 +3466,186 @@ def test_partner_slot_map_caps_slots_at_two_partners():
         "partner_b": "b",
         "partner_c": "",
     }
+
+
+# -- common-economy split in the forecast (2026-12-19) ------------------------
+# settlement(m) = common_paid - fair share. The other partner settles the
+# following month: everyday_budget(m) += settlement(m); net /
+# savings_planned(m) += settlement(m-1) while m-1 is current or future.
+
+
+def _split_chain(split_config):
+    from budget_api.services.bills_builder import build_bills_chain
+
+    months = ["2026-08", "2026-09", "2026-10"]
+    events_per_month: dict[str, list[dict]] = {m: [] for m in months}
+    transactions_per_month: dict[str, list[dict]] = {m: [] for m in months}
+    common = {"id": 2100003, "is_transfer": False}
+    other = {"id": 2100011, "is_transfer": False}
+    salary = {"id": 2100013, "is_transfer": False}
+    a_check = {"id": 1100001, "type": "bank"}
+    a_cc = {"id": 1100003, "type": "credits"}
+    b_cc = {"id": 1100008, "type": "credits"}
+    # August (current, today = Aug 30): posted common spend + one still
+    # scheduled common buy on Aug 31.
+    transactions_per_month["2026-08"] = [
+        {"id": 1, "amount": -1000, "date": "2026-08-10", "status": "posted",
+         "transaction_account": a_cc, "category": common},
+        {"id": 2, "amount": -500, "date": "2026-08-11", "status": "posted",
+         "transaction_account": b_cc, "category": common},
+        {"id": 3, "amount": -900, "date": "2026-08-12", "status": "posted",
+         "transaction_account": a_cc, "category": other},
+    ]
+    events_per_month["2026-08"] = [
+        {"id": "a-aug", "date": "2026-08-31", "amount": -200,
+         "transaction_account": a_cc, "category": common},
+    ]
+    for m in ("2026-09", "2026-10"):
+        events_per_month[m] = [
+            {"id": f"sal-{m}", "date": f"{m}-15", "amount": 10000,
+             "transaction_account": a_check, "category": salary},
+            {"id": f"bill-{m}", "date": f"{m}-16", "amount": -4000,
+             "transaction_account": a_check, "category": other},
+        ]
+    # September: a 5000 common purchase on Fixture A's card (the "sofa").
+    events_per_month["2026-09"].append(
+        {"id": "sofa", "date": "2026-09-01", "amount": -5000,
+         "transaction_account": a_cc, "category": common}
+    )
+    snapshots = build_bills_chain(
+        months=months,
+        events_per_month=events_per_month,
+        transactions_per_month=transactions_per_month,
+        account_mappings=ACCOUNT_MAPPINGS,
+        category_roles=CATEGORY_ROLES,
+        category_catalog=CATEGORY_CATALOG,
+        account_catalog=ACCOUNT_CATALOG,
+        warnings=[],
+        today=PINNED_NOW,
+        split_config=split_config,
+    )
+
+    def partner(month: str, partner_id: str) -> dict:
+        return next(
+            p for p in snapshots[month]["partners"] if p["partner_id"] == partner_id
+        )
+
+    return partner
+
+
+SPLIT_60_40 = {
+    "shares": {"partner_a": 60.0, "partner_b": 40.0},
+    "category_ids": {2100003},
+}
+
+
+def test_common_split_settlement_per_month(tmp_path, monkeypatch):
+    monkeypatch.setattr(storage, "PRIVATE_DATA_DIR", tmp_path)
+    partner = _split_chain(SPLIT_60_40)
+    # August (current): A 1000 posted + 200 still scheduled, B 500 posted.
+    # Household 1700 → A's share 1020, B's 680. Non-split category ignored.
+    aug_a, aug_b = partner("2026-08", "partner_a"), partner("2026-08", "partner_b")
+    assert aug_a["common_paid"] == pytest.approx(1200)
+    assert aug_b["common_paid"] == pytest.approx(500)
+    assert aug_a["common_share"] == pytest.approx(1020)
+    assert aug_a["common_settlement"] == pytest.approx(180)
+    assert aug_b["common_settlement"] == pytest.approx(-180)
+    # September (future): only A's scheduled 5000 → B owes 40% = 2000.
+    sep_a, sep_b = partner("2026-09", "partner_a"), partner("2026-09", "partner_b")
+    assert sep_a["common_paid"] == pytest.approx(5000)
+    assert sep_a["common_settlement"] == pytest.approx(2000)
+    assert sep_b["common_settlement"] == pytest.approx(-2000)
+    # October: nothing common scheduled.
+    assert partner("2026-10", "partner_a")["common_settlement"] == pytest.approx(0)
+
+
+def test_common_split_feeds_budget_and_net_one_month_later(tmp_path, monkeypatch):
+    monkeypatch.setattr(storage, "PRIVATE_DATA_DIR", tmp_path)
+    plain = _split_chain(None)
+    split = _split_chain(SPLIT_60_40)
+
+    def diff(month: str, partner_id: str, field: str) -> float:
+        return split(month, partner_id)[field] - plain(month, partner_id)[field]
+
+    # Split off → fields stay None, nothing moves.
+    assert plain("2026-09", "partner_a")["common_settlement"] is None
+    assert plain("2026-09", "partner_a")["common_settlement_in"] is None
+
+    # everyday_budget(m) gains the month's OWN settlement (current/future).
+    assert diff("2026-08", "partner_a", "everyday_budget") == pytest.approx(180)
+    assert diff("2026-09", "partner_a", "everyday_budget") == pytest.approx(2000)
+
+    # net / savings_planned(m) gain the PREVIOUS month's settlement.
+    # August: July is past → treated as settled, nothing added.
+    assert split("2026-08", "partner_a")["common_settlement_in"] is None
+    assert diff("2026-08", "partner_a", "net") == pytest.approx(0)
+    assert split("2026-09", "partner_a")["common_settlement_in"] == pytest.approx(180)
+    assert diff("2026-09", "partner_a", "net") == pytest.approx(180)
+    assert diff("2026-09", "partner_a", "savings_planned") == pytest.approx(180)
+    assert split("2026-10", "partner_a")["common_settlement_in"] == pytest.approx(2000)
+    assert diff("2026-10", "partner_a", "net") == pytest.approx(2000)
+    # The other partner pays it: mirrored with the opposite sign.
+    assert diff("2026-10", "partner_b", "net") == pytest.approx(-2000)
+    assert diff("2026-10", "partner_b", "savings_planned") == pytest.approx(-2000)
+
+
+def test_common_split_counts_reimbursements_already_sent(tmp_path, monkeypatch):
+    """A transfer in a split category (B → A) lowers what B still owes."""
+    monkeypatch.setattr(storage, "PRIVATE_DATA_DIR", tmp_path)
+    common = {"id": 2100003, "is_transfer": False}
+    txns = [
+        {"id": 1, "amount": -1000, "date": "2026-07-10", "status": "posted",
+         "transaction_account": {"id": 1100003, "type": "credits"}, "category": common},
+        # B sends A 300 under the common category.
+        {"id": 2, "amount": -300, "date": "2026-07-20", "status": "posted",
+         "transaction_account": {"id": 1100007, "type": "bank"}, "category": common},
+        {"id": 3, "amount": 300, "date": "2026-07-20", "status": "posted",
+         "transaction_account": {"id": 1100001, "type": "bank"}, "category": common},
+    ]
+    snapshot = build_bills_snapshot(
+        month="2026-07",  # past
+        events=[],
+        transactions=txns,
+        account_mappings=ACCOUNT_MAPPINGS,
+        category_roles=CATEGORY_ROLES,
+        category_catalog=CATEGORY_CATALOG,
+        account_catalog=ACCOUNT_CATALOG,
+        savings_anchor=None,
+        savings_flows=None,
+        today=PINNED_NOW,
+        split_config=SPLIT_60_40,
+    )
+    a = next(p for p in snapshot["partners"] if p["partner_id"] == "partner_a")
+    b = next(p for p in snapshot["partners"] if p["partner_id"] == "partner_b")
+    # A paid 1000 - 300 received = 700; B 300. Household 1000 → A's share 600.
+    assert a["common_paid"] == pytest.approx(700)
+    assert b["common_paid"] == pytest.approx(300)
+    assert a["common_settlement"] == pytest.approx(100)  # B still owes 100
+    assert b["common_settlement"] == pytest.approx(-100)
+
+
+def test_load_bills_split_expands_children_and_tolerates_bad_files(tmp_path, monkeypatch):
+    from budget_api.services.bills_builder import load_bills_split
+
+    path = tmp_path / "split_config.json"
+    monkeypatch.setattr(storage, "SPLIT_CONFIG_PATH", path)
+    catalog = [
+        {"id": 10, "title": "Common", "children": [
+            {"id": 11, "title": "Groceries", "children": [{"id": 12, "children": []}]},
+        ]},
+        {"id": 20, "title": "Personal", "children": []},
+    ]
+    assert load_bills_split(catalog) is None  # no file
+    path.write_text(json.dumps({
+        "enabled": True, "shares": {"partner_a": 60.0, "partner_b": 40.0},
+        "categories": ["10"], "sections": ["common"],
+    }))
+    loaded = load_bills_split(catalog)
+    assert loaded == {
+        "shares": {"partner_a": 60.0, "partner_b": 40.0},
+        "category_ids": {10, 11, 12},
+    }
+    path.write_text(json.dumps({"enabled": False, "shares": {}, "categories": []}))
+    assert load_bills_split(catalog) is None
+    path.write_text("{not json")
+    assert load_bills_split(catalog) is None

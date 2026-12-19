@@ -380,6 +380,30 @@ def compute_month_end_balances(
     return balances
 
 
+def compute_common_settlement(
+    paid_by_partner: dict[str, float],
+    shares: dict[str, float],
+) -> dict[str, dict[str, float]]:
+    """Common-economy split for one month.
+
+    `paid_by_partner` = what each partner paid (net of reimbursements
+    received) in the split categories. `shares` = percent per partner,
+    summing to 100. Per partner:
+
+        share      = household total x share% / 100   (fair share)
+        settlement = paid - share   (+ = overpaid, the other partner owes
+                                     this; - = owes the other partner)
+
+    Settlements sum to zero across partners.
+    """
+    total = sum(paid_by_partner.values())
+    result: dict[str, dict[str, float]] = {}
+    for partner_id, paid in paid_by_partner.items():
+        share = total * shares[partner_id] / 100.0
+        result[partner_id] = {"paid": paid, "share": share, "settlement": paid - share}
+    return result
+
+
 def compute_scheduled_savings_transfer(
     savings_events: list[dict[str, Any]],
     savings_account_ids: set[str],

@@ -320,6 +320,14 @@ export interface PartnerEconomy {
   savingsDeltaLabel: string;
   /** formatKr(liquidBalance); "" when null (line hidden). */
   liquidBalanceLabel?: string;
+  /** Common-economy split, this month: + = the other partner owes this
+   * partner, − = this partner owes. Null/absent → line hidden. */
+  commonSettlement?: number | null;
+  /** e.g. "paid 31,889 kr · share 19,133 kr · is owed 12,756 kr". */
+  commonSplitLabel?: string;
+  /** Last month's settlement counted in this month's net, e.g.
+   * "+10,198 kr from last month's split counted in net". "" when none. */
+  commonSettlementInLabel?: string;
   bar: EconomyBarView;
 }
 

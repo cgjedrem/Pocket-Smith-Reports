@@ -379,6 +379,47 @@ def _prior_month_savings_balance(
     return 0.0
 
 
+def load_bills_split(category_catalog: list[dict]) -> dict[str, Any] | None:
+    """Common-economy split for the bills forecast, from split_config.json.
+
+    Returns {"shares": {partner_id: percent}, "category_ids": set[int]}
+    with selected categories expanded to all their descendants, or None
+    when the split is off, missing or unusable (never raises — the bills
+    page must still build; reports validate the file strictly).
+    """
+    try:
+        raw = storage.read_json(storage.SPLIT_CONFIG_PATH)
+    except (json.JSONDecodeError, OSError):
+        return None
+    if not isinstance(raw, dict) or raw.get("enabled") is not True:
+        return None
+    shares = raw.get("shares")
+    selected = raw.get("categories")
+    if not isinstance(shares, dict) or not isinstance(selected, list):
+        return None
+    try:
+        shares = {str(k): float(v) for k, v in shares.items()}
+        wanted = {int(c) for c in selected}
+    except (TypeError, ValueError):
+        return None
+    if len(shares) != 2 or abs(sum(shares.values()) - 100.0) > 1e-6:
+        return None
+
+    category_ids: set[int] = set()
+
+    def walk(nodes: list[dict], inside: bool) -> None:
+        for node in nodes or []:
+            node_id = node.get("id")
+            hit = inside or node_id in wanted
+            if hit and node_id is not None:
+                category_ids.add(int(node_id))
+            walk(node.get("children") or [], hit)
+
+    walk(category_catalog, False)
+    category_ids |= wanted  # catalog missing a node: still match it directly
+    return {"shares": shares, "category_ids": category_ids}
+
+
 def _cc_payment_category_id(
     account_mappings: dict[str, Any],
     category_catalog: list[dict],
@@ -528,8 +569,14 @@ def build_bills_snapshot(
     today: date | None = None,
     acquisition: MonthAcquisition | None = None,
     economy_context: EconomyContext | None = None,
+    split_config: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build the bills dashboard snapshot dict for one month.
+
+    `split_config` (from `load_bills_split`) turns on the common-economy
+    split: per-partner common_paid / common_share / common_settlement, and
+    the settlement feeds everyday_budget, net, savings_planned and status
+    (see the post-pass after the partner loop). None = split off.
 
     `savings_anchor` maps partner_id -> live SAVINGS-accounts balance
     (anchor) or None when unavailable for that partner.
@@ -1115,6 +1162,37 @@ def build_bills_snapshot(
         else:
             real_bills = None
 
+        # Common-economy split input: what this partner pays in the split
+        # categories this month, net of reimbursements received (signed
+        # sum, same convention as the reports). Past = posted; current =
+        # posted so far + still-scheduled; future = scheduled.
+        common_paid: float | None = None
+        if split_config is not None:
+            split_ids = split_config["category_ids"]
+            common_paid = 0.0
+            if is_past or is_current:
+                month_prefix = f"{month}-"
+                common_paid -= sum(
+                    t.get("amount", 0)
+                    for t in posted_txns
+                    if (t.get("date", "")).startswith(month_prefix)
+                    and str((t.get("transaction_account") or {}).get("id", ""))
+                    in partner_account_ids
+                    and not account_mappings["accounts"]
+                    .get(str((t.get("transaction_account") or {}).get("id", "")), {})
+                    .get("excluded", True)
+                    and (t.get("category") or {}).get("id") in split_ids
+                )
+            if is_current or is_future:
+                cutoff = (today or datetime.now().date()).isoformat() if is_current else ""
+                common_paid -= sum(
+                    e.get("amount", 0)
+                    for e in classified
+                    if e.get("type") in ("bill", "buy")
+                    and e.get("date", "") > cutoff
+                    and (e.get("category") or {}).get("id") in split_ids
+                )
+
         # Net + status.
         net = bills_derivations.compute_net(
             salary, bills, estimated_cc_bill, real_cc_bill
@@ -1164,6 +1242,10 @@ def build_bills_snapshot(
                 "savings_delta": savings_delta,
                 "savings_balance": savings_balance,
                 "liquid_balance": liquid_balance,
+                "common_paid": common_paid,
+                "common_share": None,
+                "common_settlement": None,
+                "common_settlement_in": None,
                 "estimated_cc_bill": estimated_cc_bill,
                 "real_cc_bill": real_cc_bill,
                 "real_bills": real_bills,
@@ -1176,6 +1258,61 @@ def build_bills_snapshot(
                 "events": partner_events,
             }
         )
+
+    # Common-economy split post-pass (needs every partner's common_paid).
+    # settlement(m) = paid - fair share. The other partner is assumed to
+    # settle it the following month — when the card bill for the same
+    # spending falls due. So for current/future months:
+    #   everyday_budget(m) += settlement(m)
+    #   net / savings_planned / status(m) += settlement(m-1), counted only
+    #     while m-1 is the current or a future month (older months are
+    #     treated as already settled).
+    if split_config is not None:
+        shares = split_config["shares"]
+        paid = {p["partner_id"]: p["common_paid"] for p in partners_data}
+        if set(paid) == set(shares):
+            split = bills_derivations.compute_common_settlement(paid, shares)
+            prior_month = _month_minus_one(month)
+            prior_counts = prior_month >= _current_month(today)
+            if prior_snapshot is None and prior_counts:
+                prior_path = storage.bills_dashboard_path(prior_month)
+                try:
+                    prior_snapshot = (
+                        storage.read_json(prior_path) if prior_path.exists() else None
+                    )
+                except (json.JSONDecodeError, OSError):
+                    prior_snapshot = None
+            for p in partners_data:
+                own = split[p["partner_id"]]
+                p["common_share"] = own["share"]
+                p["common_settlement"] = own["settlement"]
+                if (is_current or is_future) and p["everyday_budget"] is not None:
+                    p["everyday_budget"] += own["settlement"]
+                incoming = None
+                if prior_counts:
+                    incoming = next(
+                        (
+                            q.get("common_settlement")
+                            for q in (prior_snapshot or {}).get("partners", [])
+                            if q.get("partner_id") == p["partner_id"]
+                        ),
+                        None,
+                    )
+                p["common_settlement_in"] = incoming
+                if incoming:
+                    p["net"] += incoming
+                    p["savings_planned"] += incoming
+                    p["status"] = bills_derivations.compute_status(
+                        p["salary"] + incoming,
+                        p["bills"],
+                        p["estimated_cc_bill"],
+                        p["real_cc_bill"],
+                        p["savings_balance"],
+                    )
+        else:
+            warnings.append(
+                "Common split skipped: split shares do not match the mapped partners"
+            )
 
     snapshot = {
         "schema_version": 7,
@@ -1256,6 +1393,7 @@ def build_bills_chain(
     today: date | None = None,
     acquisitions: dict[str, MonthAcquisition] | None = None,
     economy_context: EconomyContext | None = None,
+    split_config: dict[str, Any] | None = None,
 ) -> dict[str, dict]:
     """Build the full savings chain in one pass. Caller writes to disk.
 
@@ -1364,6 +1502,7 @@ def build_bills_chain(
             today=today,
             acquisition=acquisitions.get(m) if acquisitions is not None else None,
             economy_context=economy_context,
+            split_config=split_config,
         )
         for w in month_warnings:
             if w not in warnings:

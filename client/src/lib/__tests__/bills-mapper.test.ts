@@ -801,6 +801,31 @@ describe("mapPartnerToEconomy", () => {
     const without = mapPartnerToEconomy(base);
     expect(without.liquidBalance).toBeNull();
     expect(without.liquidBalanceLabel).toBe("");
+
+    // Common split: owed / owes / hidden.
+    const owed = mapPartnerToEconomy({
+      ...base,
+      common_paid: 25_495,
+      common_share: 15_297,
+      common_settlement: 10_198,
+      common_settlement_in: 180,
+    });
+    expect(owed.commonSplitLabel).toBe(
+      "paid 25,495 kr · share 15,297 kr · is owed 10,198 kr",
+    );
+    expect(owed.commonSettlementInLabel).toBe(
+      "+180 kr from last month's split counted in net",
+    );
+    const owes = mapPartnerToEconomy({
+      ...base,
+      common_paid: 0,
+      common_share: 10_198,
+      common_settlement: -10_198,
+      common_settlement_in: null,
+    });
+    expect(owes.commonSplitLabel).toBe("paid 0 kr · share 10,198 kr · owes 10,198 kr");
+    expect(owes.commonSettlementInLabel).toBe("");
+    expect(without.commonSplitLabel).toBe("");
   });
 
   it("passes cc_usage_by_category through as ccUsageByCategory (F2 grid R3)", () => {

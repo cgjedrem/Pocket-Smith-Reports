@@ -22,6 +22,7 @@ from budget_api.services.bills_builder import (
     NoBillsAccountError,
     MonthAcquisition,
     build_bills_chain,
+    load_bills_split,
     ensure_prior_month,
 )
 from input_contract import monthly_filename
@@ -296,6 +297,7 @@ def sync_all(start_month: str, end_month: str) -> SyncResult:
                 warnings=bills_warnings,
                 acquisitions=acquisitions,
                 economy_context=economy_context,
+                split_config=load_bills_split(category_catalog),
             )
             for month in sorted(snapshots):
                 storage.atomic_write_json(

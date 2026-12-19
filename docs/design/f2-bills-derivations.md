@@ -274,6 +274,20 @@ metric and the combined back-walk):**
 - A sync rebuilds only its window; `scripts/rebuild_savings_fields.py`
   patches these fields into older snapshots from disk.
 
+**Common-economy split in the forecast (2026-12-19):** when
+`split_config.json` is enabled, each partner carries `common_paid` (spend in
+the split categories net of reimbursements received — past = posted, current
+= posted so far + still-scheduled, future = scheduled), `common_share`
+(household total × share %) and `common_settlement` = paid − share (+ = the
+other partner owes it). The other partner is assumed to settle the following
+month, when the card bill for the same spending falls due:
+`everyday_budget(m) += common_settlement(m)` for current/future months, and
+`net`, `savings_planned`, `status` of month m include
+`common_settlement_in` = `common_settlement(m−1)` while m−1 is the current or
+a future month (older months are treated as settled). Scheduled events are
+the only future input, so a partner with no scheduled common spending looks
+like they owe their full share until real transactions post.
+
 **FE rendering:** savings box shows the scheduled transfer as the envelope
 and delta as the fill; "left after bills" and "Liquid total" are separate
 lines. `null` delta (future months, missing anchor) → fill hidden.

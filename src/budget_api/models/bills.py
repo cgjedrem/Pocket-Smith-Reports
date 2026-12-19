@@ -223,6 +223,36 @@ class PartnerBills(BaseModel):
             "snapshots written before the field existed."
         ),
     )
+    common_paid: float | None = Field(
+        default=None,
+        description=(
+            "Common-economy split: what this partner pays in the split "
+            "categories this month, net of reimbursements received. Past = "
+            "posted, current = posted so far + remaining scheduled, future = "
+            "scheduled. None when the split is off or on older snapshots."
+        ),
+    )
+    common_share: float | None = Field(
+        default=None,
+        description="Fair share of the household's common spending this month.",
+    )
+    common_settlement: float | None = Field(
+        default=None,
+        description=(
+            "common_paid - common_share. Positive: the other partner owes "
+            "this partner the amount; negative: this partner owes it."
+        ),
+    )
+    common_settlement_in: float | None = Field(
+        default=None,
+        description=(
+            "Settlement expected to arrive (+) or be paid (-) THIS month = "
+            "the previous month's common_settlement, counted only while that "
+            "month is the current or a future one. Already included in net, "
+            "savings_planned and status. everyday_budget includes this "
+            "month's own common_settlement for current/future months."
+        ),
+    )
     estimated_cc_bill: float | None
     real_cc_bill: float | None
     real_bills: float | None = Field(
