@@ -814,8 +814,20 @@ describe("mapPartnerToEconomy", () => {
       "paid 25,495 kr · share 15,297 kr · is owed 10,198 kr",
     );
     expect(owed.commonSettlementInLabel).toBe(
-      "+180 kr from last month's split counted in net",
+      "+180 kr split settlement counted in net",
     );
+    // "left / short" includes the settlement, agreeing with the BE net.
+    const lone = (extra: object) =>
+      mapPartnerToEconomy({
+        ...base,
+        salary: 1000,
+        bills: 1200,
+        estimated_cc_bill: 0,
+        real_cc_bill: null,
+        ...extra,
+      }).bar.remainingLabel;
+    expect(lone({})).toBe("200 kr short");
+    expect(lone({ common_settlement_in: 500 })).toBe("300 kr left");
     const owes = mapPartnerToEconomy({
       ...base,
       common_paid: 0,

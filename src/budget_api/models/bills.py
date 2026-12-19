@@ -246,9 +246,10 @@ class PartnerBills(BaseModel):
     common_settlement_in: float | None = Field(
         default=None,
         description=(
-            "Settlement expected to arrive (+) or be paid (-) THIS month = "
-            "the previous month's common_settlement, counted only while that "
-            "month is the current or a future one. Already included in net, "
+            "Settlement expected to arrive (+) or be paid (-) with THIS "
+            "month's card bill: the previous month's common_settlement for "
+            "the current and first future month, the month's own for later "
+            "future months, None for past months. Already included in net, "
             "savings_planned and status. everyday_budget includes this "
             "month's own common_settlement for current/future months."
         ),

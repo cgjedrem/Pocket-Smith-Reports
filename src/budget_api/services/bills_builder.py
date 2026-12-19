@@ -1260,20 +1260,25 @@ def build_bills_snapshot(
         )
 
     # Common-economy split post-pass (needs every partner's common_paid).
-    # settlement(m) = paid - fair share. The other partner is assumed to
-    # settle it the following month — when the card bill for the same
-    # spending falls due. So for current/future months:
-    #   everyday_budget(m) += settlement(m)
-    #   net / savings_planned / status(m) += settlement(m-1), counted only
-    #     while m-1 is the current or a future month (older months are
-    #     treated as already settled).
+    # settlement(m) = paid - fair share; the other partner pays it when the
+    # card bill for that spending falls due. So for current/future months:
+    #   everyday_budget(m) += settlement(m)   (m's card allowance)
+    #   net / savings_planned / status(m) += the settlement of the month
+    #     whose spending is in m's card-bill term (common_settlement_in):
+    #       current month and the first future month → settlement(m-1)
+    #         (their card bill is the previous month's activity);
+    #       later future months → settlement(m) (their card-bill estimate
+    #         is their own scheduled buys).
+    #   Past months: nothing added — real figures, already settled.
     if split_config is not None:
         shares = split_config["shares"]
         paid = {p["partner_id"]: p["common_paid"] for p in partners_data}
         if set(paid) == set(shares):
             split = bills_derivations.compute_common_settlement(paid, shares)
             prior_month = _month_minus_one(month)
-            prior_counts = prior_month >= _current_month(today)
+            current_month = _current_month(today)
+            prior_counts = is_current or month == _month_plus_one(current_month)
+            own_counts = is_future and not prior_counts
             if prior_snapshot is None and prior_counts:
                 prior_path = storage.bills_dashboard_path(prior_month)
                 try:
@@ -1288,7 +1293,7 @@ def build_bills_snapshot(
                 p["common_settlement"] = own["settlement"]
                 if (is_current or is_future) and p["everyday_budget"] is not None:
                     p["everyday_budget"] += own["settlement"]
-                incoming = None
+                incoming = own["settlement"] if own_counts else None
                 if prior_counts:
                     incoming = next(
                         (

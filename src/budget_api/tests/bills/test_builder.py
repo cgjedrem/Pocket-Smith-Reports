@@ -3474,7 +3474,7 @@ def test_partner_slot_map_caps_slots_at_two_partners():
 # savings_planned(m) += settlement(m-1) while m-1 is current or future.
 
 
-def _split_chain(split_config):
+def _split_chain(split_config, today=PINNED_NOW):
     from budget_api.services.bills_builder import build_bills_chain
 
     months = ["2026-08", "2026-09", "2026-10"]
@@ -3521,7 +3521,7 @@ def _split_chain(split_config):
         category_catalog=CATEGORY_CATALOG,
         account_catalog=ACCOUNT_CATALOG,
         warnings=[],
-        today=PINNED_NOW,
+        today=today,
         split_config=split_config,
     )
 
@@ -3575,18 +3575,45 @@ def test_common_split_feeds_budget_and_net_one_month_later(tmp_path, monkeypatch
     assert diff("2026-08", "partner_a", "everyday_budget") == pytest.approx(180)
     assert diff("2026-09", "partner_a", "everyday_budget") == pytest.approx(2000)
 
-    # net / savings_planned(m) gain the PREVIOUS month's settlement.
-    # August: July is past → treated as settled, nothing added.
-    assert split("2026-08", "partner_a")["common_settlement_in"] is None
+    # net / savings_planned(m) gain the settlement of the month whose
+    # spending is in m's card-bill term.
+    # August (current): July's settlement — no July data here → nothing.
+    assert not split("2026-08", "partner_a")["common_settlement_in"]
     assert diff("2026-08", "partner_a", "net") == pytest.approx(0)
+    # September (first future): its card bill is August's activity.
     assert split("2026-09", "partner_a")["common_settlement_in"] == pytest.approx(180)
     assert diff("2026-09", "partner_a", "net") == pytest.approx(180)
     assert diff("2026-09", "partner_a", "savings_planned") == pytest.approx(180)
-    assert split("2026-10", "partner_a")["common_settlement_in"] == pytest.approx(2000)
-    assert diff("2026-10", "partner_a", "net") == pytest.approx(2000)
+    # October (later future): card-bill estimate = October's own scheduled
+    # buys, so its OWN settlement (0) — September's 5000 purchase is not in
+    # October's costs, so its 2000 refund must not be in October's net.
+    assert split("2026-10", "partner_a")["common_settlement_in"] == pytest.approx(0)
+    assert diff("2026-10", "partner_a", "net") == pytest.approx(0)
     # The other partner pays it: mirrored with the opposite sign.
-    assert diff("2026-10", "partner_b", "net") == pytest.approx(-2000)
-    assert diff("2026-10", "partner_b", "savings_planned") == pytest.approx(-2000)
+    assert diff("2026-09", "partner_b", "net") == pytest.approx(-180)
+    assert diff("2026-09", "partner_b", "savings_planned") == pytest.approx(-180)
+
+
+def test_common_split_follows_the_purchase_as_months_roll(tmp_path, monkeypatch):
+    """Once September is the current month, October's card bill is
+    September's activity — the 5000 purchase AND its 2000 refund both land
+    in October. And the current month keeps last month's settlement."""
+    from datetime import datetime as _dt
+
+    monkeypatch.setattr(storage, "PRIVATE_DATA_DIR", tmp_path)
+    plain = _split_chain(None, today=_dt(2026, 9, 5).date())
+    split = _split_chain(SPLIT_60_40, today=_dt(2026, 9, 5).date())
+    # September is current: nothing of the scheduled sofa (Sep 1) has
+    # posted and its date has passed → only posted spend counts (none).
+    # August is now past: A posted 1000, B 500 → share 900, settlement 100.
+    assert split("2026-08", "partner_a")["common_settlement"] == pytest.approx(100)
+    assert split("2026-08", "partner_a")["common_settlement_in"] is None  # past
+    assert split("2026-09", "partner_a")["common_settlement_in"] == pytest.approx(100)
+    assert split("2026-09", "partner_a")["net"] - plain("2026-09", "partner_a")[
+        "net"
+    ] == pytest.approx(100)
+    sep = split("2026-09", "partner_a")["common_settlement"]
+    assert split("2026-10", "partner_a")["common_settlement_in"] == pytest.approx(sep)
 
 
 def test_common_split_counts_reimbursements_already_sent(tmp_path, monkeypatch):

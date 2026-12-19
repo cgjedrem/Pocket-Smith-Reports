@@ -59,7 +59,10 @@ function buildBarView(partner: PartnerBills, ccUsageOverride?: number): EconomyB
   const budget = partner.everyday_budget ?? 0;
 
   const outflows = bills + displayCcBill;
-  const remaining = salary - outflows;
+  // Common split: the settlement counted in this month's net (BE
+  // common_settlement_in) is money in/out alongside salary, so "left /
+  // short" must agree with the BE net and status badge.
+  const remaining = salary + (partner.common_settlement_in ?? 0) - outflows;
   const totalBills = bills + displayCcBill;
   const fillRatio = pctNum(totalBills, salary, 0) / 100;
 
@@ -211,7 +214,7 @@ export function mapPartnerToEconomy(
     commonSettlementInLabel:
       partner.common_settlement_in != null &&
       Math.round(partner.common_settlement_in) !== 0
-        ? `${formatSignedKr(partner.common_settlement_in)} from last month's split counted in net`
+        ? `${formatSignedKr(partner.common_settlement_in)} split settlement counted in net`
         : "",
     bar: buildBarView(partner, freeCcUsage ?? undefined),
   };
