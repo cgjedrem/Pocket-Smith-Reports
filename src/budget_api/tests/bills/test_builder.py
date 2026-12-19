@@ -3676,3 +3676,39 @@ def test_load_bills_split_expands_children_and_tolerates_bad_files(tmp_path, mon
     assert load_bills_split(catalog) is None
     path.write_text("{not json")
     assert load_bills_split(catalog) is None
+
+
+def test_common_split_range_uses_other_partners_typical_spend(tmp_path, monkeypatch):
+    """Future months: low end = settlement less this partner's share of the
+    other partner's typical own common purchases (settlement payments
+    between the partners are not purchases)."""
+    from budget_api.services.bills_builder import _common_direct_spend
+
+    monkeypatch.setattr(storage, "PRIVATE_DATA_DIR", tmp_path)
+    common = {"id": 2100003, "is_transfer": False}
+    july = [
+        {"id": 1, "amount": -900, "date": "2026-07-05", "status": "posted",
+         "transaction_account": {"id": 1100008}, "category": common},
+        # B settles 300 with A: equal and opposite → not spending.
+        {"id": 2, "amount": -300, "date": "2026-07-31", "status": "posted",
+         "transaction_account": {"id": 1100007}, "category": common},
+        {"id": 3, "amount": 300, "date": "2026-07-31", "status": "posted",
+         "transaction_account": {"id": 1100001}, "category": common},
+    ]
+    assert _common_direct_spend(july, "2026-07", ACCOUNT_MAPPINGS, {2100003}) == {
+        "partner_b": 900.0
+    }
+    (tmp_path / "2026-07_ps_raw.json").write_text(json.dumps(july))
+    monkeypatch.setattr(
+        storage, "monthly_ps_raw_path", lambda m: tmp_path / f"{m}_ps_raw.json"
+    )
+    partner = _split_chain(SPLIT_60_40)
+    # Typical: only July has data → B 900, A 0.
+    sep_a, sep_b = partner("2026-09", "partner_a"), partner("2026-09", "partner_b")
+    assert sep_a["common_settlement"] == pytest.approx(2000)
+    assert sep_a["common_settlement_low"] == pytest.approx(2000 - 0.6 * 900)
+    assert sep_a["everyday_budget"] - sep_a["everyday_budget_low"] == pytest.approx(540)
+    # A typically buys nothing itself → B's range collapses.
+    assert sep_b["common_settlement_low"] == pytest.approx(-2000)
+    # Current month: no range.
+    assert partner("2026-08", "partner_a")["common_settlement_low"] is None

@@ -85,6 +85,11 @@ export interface PartnerBills {
   /** Previous month's settlement expected to arrive (+) / be paid (−)
    * this month. Already included in net, savings_planned and status. */
   common_settlement_in?: number | null;
+  /** Future months: cautious end of the settlement / budget range (the
+   * other partner also buys their usual common things). The plain
+   * common_settlement / everyday_budget are the high end. */
+  common_settlement_low?: number | null;
+  everyday_budget_low?: number | null;
   estimated_cc_bill: number | null;
   real_cc_bill: number | null;
   // F2-UI (L2 amendment 2026-08-03): past-month actual bills sum

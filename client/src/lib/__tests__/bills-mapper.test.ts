@@ -838,6 +838,19 @@ describe("mapPartnerToEconomy", () => {
     expect(owes.commonSplitLabel).toBe("paid 0 kr · share 10,198 kr · owes 10,198 kr");
     expect(owes.commonSettlementInLabel).toBe("");
     expect(without.commonSplitLabel).toBe("");
+    // Future months: settlement and budget shown as a low-to-high range.
+    const ranged = mapPartnerToEconomy({
+      ...base,
+      everyday_budget: 8_699,
+      everyday_budget_low: 6_000,
+      common_paid: 31_889,
+      common_share: 19_133,
+      common_settlement: 12_756,
+      common_settlement_low: 10_057,
+    });
+    expect(ranged.commonSplitLabel).toBe(
+      "paid 31,889 kr · share 19,133 kr · expected +10,057 kr to +12,756 kr · budget 6,000 kr to 8,699 kr",
+    );
   });
 
   it("passes cc_usage_by_category through as ccUsageByCategory (F2 grid R3)", () => {

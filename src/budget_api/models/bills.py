@@ -254,6 +254,23 @@ class PartnerBills(BaseModel):
             "month's own common_settlement for current/future months."
         ),
     )
+    common_settlement_low: float | None = Field(
+        default=None,
+        description=(
+            "Future months only: cautious end of the settlement range — "
+            "common_settlement less this partner's share of what the other "
+            "partner typically buys for the household themselves (average "
+            "of the last 3 complete months). common_settlement is the other "
+            "end (scheduled items only)."
+        ),
+    )
+    everyday_budget_low: float | None = Field(
+        default=None,
+        description=(
+            "Future months only: everyday_budget with common_settlement_low "
+            "in place of common_settlement. everyday_budget is the high end."
+        ),
+    )
     estimated_cc_bill: float | None
     real_cc_bill: float | None
     real_bills: float | None = Field(

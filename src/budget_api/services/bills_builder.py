@@ -420,6 +420,53 @@ def load_bills_split(category_catalog: list[dict]) -> dict[str, Any] | None:
     return {"shares": shares, "category_ids": category_ids}
 
 
+def _common_direct_spend(
+    posted: list[dict],
+    month: str,
+    account_mappings: dict[str, Any],
+    split_ids: set[int],
+) -> dict[str, float]:
+    """Each partner's own purchases in the split categories for one month.
+
+    Unlike common_paid this leaves out what the partners sent each other:
+    a row on one partner's account with an equal, opposite row on the
+    other partner's account is a settlement payment, not spending.
+    Merchant refunds stay in (net); result clamped at 0.
+    """
+    rows: list[tuple[str, float]] = []
+    for t in posted:
+        if not (t.get("date") or "").startswith(f"{month}-"):
+            continue
+        if (t.get("category") or {}).get("id") not in split_ids:
+            continue
+        acct = account_mappings["accounts"].get(
+            str((t.get("transaction_account") or {}).get("id", "")), {}
+        )
+        if acct.get("excluded", True) or not acct.get("partner_id"):
+            continue
+        rows.append((acct["partner_id"], float(t.get("amount", 0))))
+    incoming = [[p, a, False] for p, a in rows if a > 0]
+    spend: dict[str, float] = {}
+    for partner_id, amount in rows:
+        if amount < 0:
+            match = next(
+                (
+                    r
+                    for r in incoming
+                    if not r[2] and r[0] != partner_id and abs(r[1] + amount) < 0.005
+                ),
+                None,
+            )
+            if match is not None:
+                match[2] = True
+                continue
+            spend[partner_id] = spend.get(partner_id, 0.0) - amount
+    for partner_id, amount, used in incoming:
+        if not used:
+            spend[partner_id] = spend.get(partner_id, 0.0) - amount
+    return {p: max(v, 0.0) for p, v in spend.items()}
+
+
 def _cc_payment_category_id(
     account_mappings: dict[str, Any],
     category_catalog: list[dict],
@@ -1246,6 +1293,8 @@ def build_bills_snapshot(
                 "common_share": None,
                 "common_settlement": None,
                 "common_settlement_in": None,
+                "common_settlement_low": None,
+                "everyday_budget_low": None,
                 "estimated_cc_bill": estimated_cc_bill,
                 "real_cc_bill": real_cc_bill,
                 "real_bills": real_bills,
@@ -1291,6 +1340,19 @@ def build_bills_snapshot(
                 own = split[p["partner_id"]]
                 p["common_share"] = own["share"]
                 p["common_settlement"] = own["settlement"]
+                # Range for future months: the forecast only knows scheduled
+                # items. Low case = the other partner also buys their usual
+                # amount of common things themselves, of which this
+                # partner's share comes off the settlement.
+                typical = split_config.get("typical")
+                if is_future and typical is not None:
+                    others = sum(v for k, v in typical.items() if k != p["partner_id"])
+                    cut = others * shares[p["partner_id"]] / 100.0
+                    p["common_settlement_low"] = own["settlement"] - cut
+                    if p["everyday_budget"] is not None:
+                        p["everyday_budget_low"] = (
+                            p["everyday_budget"] + own["settlement"] - cut
+                        )
                 if (is_current or is_future) and p["everyday_budget"] is not None:
                     p["everyday_budget"] += own["settlement"]
                 incoming = own["settlement"] if own_counts else None
@@ -1459,6 +1521,37 @@ def build_bills_chain(
             l_flows[m] = _past_month_cash_flow(posted, m, liquid_ids)
         savings_flows[partner_id] = s_flows
         liquid_flows[partner_id] = l_flows
+
+    # Common split range: each partner's typical own common purchases =
+    # average of the last (up to 3) complete months before the current one.
+    if split_config is not None:
+        totals: dict[str, float] = {}
+        counted = 0
+        probe = _current_month(today)
+        for _ in range(3):
+            probe = _month_minus_one(probe)
+            txns = transactions_per_month.get(probe)
+            if txns is None:
+                path = storage.monthly_ps_raw_path(probe)
+                try:
+                    txns = storage.read_json(path) if path.exists() else None
+                except (json.JSONDecodeError, OSError):
+                    txns = None
+            if not txns:
+                continue
+            counted += 1
+            for pid, amount in _common_direct_spend(
+                _filter_posted(txns), probe, account_mappings, split_config["category_ids"]
+            ).items():
+                totals[pid] = totals.get(pid, 0.0) + amount
+        if counted:
+            split_config = {
+                **split_config,
+                "typical": {
+                    pid: totals.get(pid, 0.0) / counted
+                    for pid in _all_partner_ids(account_mappings)
+                },
+            }
 
     # Build ascending so future months lag off in-memory prior snapshots.
     # Snapshot the chain-wide seed warnings ONCE: build_bills_snapshot

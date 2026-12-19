@@ -204,11 +204,24 @@ export function mapPartnerToEconomy(
         ? `paid ${formatKr(partner.common_paid ?? 0)} · share ${formatKr(
             partner.common_share ?? 0,
           )} · ${
-            Math.round(partner.common_settlement) === 0
-              ? "even"
-              : partner.common_settlement > 0
-                ? `is owed ${formatKr(partner.common_settlement)}`
-                : `owes ${formatKr(Math.abs(partner.common_settlement))}`
+            partner.common_settlement_low != null &&
+            Math.round(partner.common_settlement_low) !==
+              Math.round(partner.common_settlement)
+              ? `expected ${formatSignedKr(partner.common_settlement_low)} to ${formatSignedKr(
+                  partner.common_settlement,
+                )}${
+                  partner.everyday_budget_low != null &&
+                  partner.everyday_budget != null
+                    ? ` · budget ${formatKr(partner.everyday_budget_low)} to ${formatKr(
+                        partner.everyday_budget,
+                      )}`
+                    : ""
+                }`
+              : Math.round(partner.common_settlement) === 0
+                ? "even"
+                : partner.common_settlement > 0
+                  ? `is owed ${formatKr(partner.common_settlement)}`
+                  : `owes ${formatKr(Math.abs(partner.common_settlement))}`
           }`
         : "",
     commonSettlementInLabel:

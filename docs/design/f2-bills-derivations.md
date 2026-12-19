@@ -286,7 +286,11 @@ month, when the card bill for the same spending falls due:
 `common_settlement_in` = the settlement of the month whose spending is in
 m's card-bill term: `common_settlement(m−1)` for the current and first future
 month, `common_settlement(m)` for later future months (their card-bill
-estimate is their own scheduled buys), nothing for past months. Unlike the
+estimate is their own scheduled buys), nothing for past months. Future months also carry a range: `common_settlement_low` /
+`everyday_budget_low` subtract this partner's share of the other partner's
+typical own common purchases (average of the last 3 complete months,
+settlement payments between the partners excluded); the plain fields are the
+high end (scheduled items only). Unlike the
 reports' split, transfers flagged `is_transfer` in a split category are
 counted (they are how the partners settle). Scheduled events are
 the only future input, so a partner with no scheduled common spending looks
