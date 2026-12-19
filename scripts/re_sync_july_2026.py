@@ -69,8 +69,8 @@ def main() -> None:
         prior_events=prior_events if isinstance(prior_events, list) else None,
         prior_transactions=prior_txns,
         warnings=[],
-        live_combined=None,
-        deltas_per_month=None,
+        savings_anchor=None,
+        savings_flows=None,
     )
 
     # 4. Write.

@@ -282,56 +282,128 @@ def compute_everyday_budget(
     return next_salary - next_bills - cc_buys
 
 
-def compute_savings_balance_current(
+def _partner_liquid_account_ids(
     partner_id: str,
     account_mappings: dict[str, Any],
-    account_catalog: list[dict[str, Any]],
-) -> float | None:
-    """Sum of current_balance for partner's bills + savings accounts.
-
-    Returns None when partner has no bills (checking) account mapped —
-    caller decides fallback (lag model). Never returns 0.0 for "missing":
-    an empty savings list is a legitimate partner state, bills balance
-    alone is returned.
-
-    Pure function — reads only the in-memory catalog passed in.
-    """
-    accounts = account_mappings.get("accounts", {})
-    # inline lookup — bills = checking, plus all savings (builder helpers stay private)
+) -> tuple[int | None, list[int]]:
+    """(bills/checking account id, savings account ids) for a partner."""
     bills_id: int | None = None
     savings_ids: list[int] = []
-    for account_id, mapping in accounts.items():
+    for account_id, mapping in account_mappings.get("accounts", {}).items():
         if mapping.get("partner_id") != partner_id or mapping.get("excluded", True):
             continue
         if mapping.get("type") == "checking" and bills_id is None:
             bills_id = int(account_id)
         elif mapping.get("type") == "savings":
             savings_ids.append(int(account_id))
+    return bills_id, savings_ids
+
+
+def _live_balance(account_catalog: list[dict[str, Any]], account_id: int) -> float:
+    # same read as builder._account_balance — missing account = 0.0
+    for account in account_catalog:
+        if account.get("id") == account_id:
+            return float(account.get("current_balance", 0))
+    return 0.0
+
+
+def compute_savings_balance_current(
+    partner_id: str,
+    account_mappings: dict[str, Any],
+    account_catalog: list[dict[str, Any]],
+) -> float | None:
+    """Sum of live current_balance for the partner's SAVINGS accounts only.
+
+    The bills (checking) account never counts — its balance swings with
+    salary and card-payment timing and is not savings (user decision
+    2026-12-19, supersedes the 2026-08-04 combined metric). The combined
+    figure lives on as `compute_liquid_balance_current`.
+
+    Returns None when the partner has no bills (checking) account mapped —
+    caller decides fallback. No savings accounts is a legitimate state: 0.0.
+
+    Pure function — reads only the in-memory catalog passed in.
+    """
+    bills_id, savings_ids = _partner_liquid_account_ids(partner_id, account_mappings)
     if bills_id is None:
         return None
-
-    def _balance(account_id: int) -> float:
-        # same read as builder._account_balance — missing account = 0.0
-        for account in account_catalog:
-            if account.get("id") == account_id:
-                return float(account.get("current_balance", 0))
-        return 0.0
-
-    return _balance(bills_id) + sum(_balance(sid) for sid in savings_ids)
+    return sum(_live_balance(account_catalog, sid) for sid in savings_ids)
 
 
-def compute_savings_balance_past(
-    prior_balance: float,
-    target_month: str,
-    deltas_per_month: dict[str, float],
-) -> float:
-    """Back-walk one step: target month's balance from the month after it.
+def compute_liquid_balance_current(
+    partner_id: str,
+    account_mappings: dict[str, Any],
+    account_catalog: list[dict[str, Any]],
+) -> float | None:
+    """Total liquid money: live bills (checking) + savings account balances.
 
-    `prior_balance` = balance of the month immediately AFTER target_month.
-    Returns prior_balance - deltas_per_month[target_month].
-    Target month key MUST be present — caller checks.
+    Returns None when the partner has no bills (checking) account mapped.
     """
-    return prior_balance - deltas_per_month[target_month]
+    bills_id, savings_ids = _partner_liquid_account_ids(partner_id, account_mappings)
+    if bills_id is None:
+        return None
+    return _live_balance(account_catalog, bills_id) + sum(
+        _live_balance(account_catalog, sid) for sid in savings_ids
+    )
+
+
+def compute_month_end_balances(
+    anchor: float,
+    anchor_month: str,
+    flows_per_month: dict[str, float],
+) -> dict[str, float]:
+    """Month-END balances for months before `anchor_month`, walked back
+    from a live anchor.
+
+    `anchor` = live balance now (i.e. the anchor month's balance so far).
+    `flows_per_month` = signed posted net flow per month on the same
+    accounts, INCLUDING the anchor month's own month-to-date flow.
+
+        end[m] = end[m+1] - flow[m+1]      (end[anchor_month] = anchor)
+
+    So end[m] = anchor - sum(flow[k] for k > m): everything that happened
+    after month m is undone, the anchor month's own flow included. The walk
+    stops at the first calendar gap in `flows_per_month` — months before a
+    gap cannot be derived and are left out (caller falls back + warns).
+    """
+    balances: dict[str, float] = {}
+    balance = anchor
+    later = anchor_month
+    while later in flows_per_month:
+        balance -= flows_per_month[later]
+        year, mon = int(later[:4]), int(later[5:7])
+        month = f"{year - 1}-12" if mon == 1 else f"{year}-{mon - 1:02d}"
+        if month not in flows_per_month:
+            break
+        balances[month] = balance
+        later = month
+    return balances
+
+
+def compute_scheduled_savings_transfer(
+    savings_events: list[dict[str, Any]],
+    savings_account_ids: set[str],
+    event_account_id: Any,
+) -> float:
+    """Net scheduled transfer INTO savings from savings-bucket events.
+
+    A scheduled transfer may carry both legs (checking -X, savings +X) or
+    only one. Count ONE leg: the savings-account side when any is present
+    (raw sign: + = into savings), otherwise the other side negated. Halving
+    an abs-sum (the old rule) reported 500 for a single-leg 1000 transfer.
+    `event_account_id` maps an event to its account id string.
+    """
+    savings_side = 0.0
+    other_side = 0.0
+    has_savings_leg = False
+    for event in savings_events:
+        amount = event.get("amount", 0) or 0
+        if event_account_id(event) in savings_account_ids:
+            savings_side += amount
+            has_savings_leg = True
+        else:
+            other_side -= amount
+    return savings_side if has_savings_leg else other_side
 
 
 def _posted_cc_spend(

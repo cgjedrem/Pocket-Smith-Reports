@@ -61,15 +61,20 @@ export interface PartnerBills {
    * month) → FE hides the budget zone. Negative stays negative. */
   everyday_budget: number | null;
   savings_transfer: number;
-  /** F2 §13 revised (2026-08-28): planned savings envelope =
-   * salary − bills − cc_bill. Static, event-derived. BE defaults 0.0
-   * on pre-field snapshots → 0 means 'no plan known' (empty envelope). */
+  /** "Left after bills" = salary − bills − cc_bill. Static,
+   * event-derived. NOT savings — never feeds savings_balance. BE
+   * defaults 0.0 on pre-field snapshots. */
   savings_planned: number;
   /** F2 §13 revised: actual savings so far. Past = real cash flow,
    * current = growth since the 1st, future / missing live anchor = null
    * (fill hidden, envelope still shown). */
   savings_delta: number | null;
+  /** Savings ACCOUNTS only (checking never counts). Past = month-end,
+   * current = live, future = prior + scheduled savings_transfer. */
   savings_balance: number;
+  /** Total liquid money = checking + savings accounts. Past = month-end,
+   * current = live, future = null. Absent on pre-field snapshots. */
+  liquid_balance?: number | null;
   estimated_cc_bill: number | null;
   real_cc_bill: number | null;
   // F2-UI (L2 amendment 2026-08-03): past-month actual bills sum

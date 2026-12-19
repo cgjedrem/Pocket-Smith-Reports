@@ -47,9 +47,6 @@ function buildBarView(partner: PartnerBills, ccUsageOverride?: number): EconomyB
     savings_delta,
   } = partner;
   const cc_usage = ccUsageOverride ?? partner.cc_usage;
-  // Pre-field snapshots lack savings_planned (raw JSON, no Pydantic
-  // default) — normalize before any width/formatKr math (NaN guard).
-  const savings_planned = partner.savings_planned ?? 0;
   const estimatedCcBill = partner.estimated_cc_bill ?? 0;
   // Use the populated one for display. Past → real, future → estimated.
   // PR65 review: null-aware — real 0.0 is a valid "card paid in full"
@@ -92,11 +89,16 @@ function buildBarView(partner: PartnerBills, ccUsageOverride?: number): EconomyB
           ? ("warning" as const)
           : ("income" as const);
     })(),
-    // F2 §13 revised: savings box = envelope (planned) + fill (actual).
-    // Envelope track = savings_balance (box's existing scale) —
-    // planned and |delta| both clamp against it. Null delta (future /
-    // no live anchor) → width 0 + neutral tone → EconomyBar hides fill.
-    savingsPlannedWidth: pctWidth(savings_planned, savings_balance, 0),
+    // Savings box = envelope (scheduled transfer = the plan) + fill
+    // (actual delta), both against savings_balance. "Left after bills"
+    // (savings_planned) is not savings and is no longer the envelope.
+    // Null delta (future / no live anchor) → width 0 + neutral tone →
+    // EconomyBar hides fill.
+    savingsPlannedWidth: pctWidth(
+      Math.max(partner.savings_transfer ?? 0, 0),
+      savings_balance,
+      0,
+    ),
     savingsDeltaWidth:
       savings_delta == null
         ? "0%"
@@ -160,6 +162,7 @@ export function mapPartnerToEconomy(
     savingsContribution: partner.savings_transfer,
     savingsPlanned: partner.savings_planned ?? 0,
     savingsDelta: partner.savings_delta,
+    liquidBalance: partner.liquid_balance ?? null,
     net: partner.net,
     status: partner.status as F2EconomyStatus,
     estimatedSalaryLabel: formatKr(partner.salary),
@@ -190,6 +193,8 @@ export function mapPartnerToEconomy(
     // same gate pattern as realBillsLabel ("" when null).
     savingsDeltaLabel:
       partner.savings_delta != null ? formatSignedKr(partner.savings_delta) : "",
+    liquidBalanceLabel:
+      partner.liquid_balance != null ? formatKr(partner.liquid_balance) : "",
     bar: buildBarView(partner, freeCcUsage ?? undefined),
   };
 }

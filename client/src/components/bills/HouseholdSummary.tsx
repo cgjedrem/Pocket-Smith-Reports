@@ -65,6 +65,14 @@ export function HouseholdSummary() {
     0,
   );
 
+  // Total liquid money now (checking + savings), when every partner
+  // carries the figure (absent on pre-field snapshots).
+  const liquidNow =
+    current.partners.length > 0 &&
+    current.partners.every((p) => p.liquidBalance != null)
+      ? current.partners.reduce((sum, p) => sum + (p.liquidBalance ?? 0), 0)
+      : null;
+
   return (
     <section
       aria-label="Household summary"
@@ -83,6 +91,9 @@ export function HouseholdSummary() {
         label={`Savings by ${last.label}`}
         value={formatKr(trajectory)}
       />
+      {liquidNow != null ? (
+        <Figure label="Liquid total now" value={formatKr(liquidNow)} />
+      ) : null}
     </section>
   );
 }
