@@ -318,4 +318,24 @@ describe("EconomyBar — savings box (F2-C)", () => {
     render(<EconomyBar economy={makeEconomy()} />);
     expect(screen.queryByTestId("liquid-total")).toBeNull();
   });
+
+  it("shows the common split line when the BE sends a settlement", () => {
+    render(
+      <EconomyBar
+        economy={makeEconomy({
+          commonSettlement: 10_198,
+          commonSplitLabel: "paid 25,495 kr · share 15,297 kr · is owed 10,198 kr",
+          commonSettlementInLabel: "+180 kr split settlement counted in net",
+        })}
+      />,
+    );
+    const line = screen.getByTestId("common-split");
+    expect(line).toHaveTextContent("is owed 10,198 kr");
+    expect(line).toHaveTextContent("+180 kr split settlement counted in net");
+  });
+
+  it("hides the common split line when the split is off", () => {
+    render(<EconomyBar economy={makeEconomy()} />);
+    expect(screen.queryByTestId("common-split")).toBeNull();
+  });
 });

@@ -75,6 +75,25 @@ export interface PartnerBills {
   /** Total liquid money = checking + savings accounts. Past = month-end,
    * current = live, future = null. Absent on pre-field snapshots. */
   liquid_balance?: number | null;
+  /** Common-economy split (null/absent when the split is off or on older
+   * snapshots). paid = this partner's spend in the split categories net
+   * of reimbursements received; share = fair share; settlement = paid −
+   * share (+ = the other partner owes this partner). */
+  common_paid?: number | null;
+  common_share?: number | null;
+  common_settlement?: number | null;
+  /** Previous month's settlement expected to arrive (+) / be paid (−)
+   * this month. Already included in net, savings_planned and status. */
+  common_settlement_in?: number | null;
+  /** Future months: cautious end of the settlement / budget range (the
+   * other partner also buys their usual common things). The plain
+   * common_settlement / everyday_budget are the high end. */
+  common_settlement_low?: number | null;
+  /** Yearly pots (trips, pets, ...) for the snapshot's year. */
+  yearly_pots?:
+    | { name: string; annual: number; spent: number; remaining: number }[]
+    | null;
+  everyday_budget_low?: number | null;
   estimated_cc_bill: number | null;
   real_cc_bill: number | null;
   // F2-UI (L2 amendment 2026-08-03): past-month actual bills sum

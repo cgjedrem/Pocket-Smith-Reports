@@ -159,6 +159,15 @@ class BillsEvent(BaseModel):
     is_matched: bool | None = None
 
 
+class YearlyPot(BaseModel):
+    """A yearly spending pot (trips, pets, ...) and how much is used."""
+
+    name: str
+    annual: float
+    spent: float
+    remaining: float
+
+
 class PartnerBills(BaseModel):
     """Per-partner derived fields for the bills dashboard."""
 
@@ -221,6 +230,63 @@ class PartnerBills(BaseModel):
             "Total liquid money: bills (checking) + savings accounts. Past = "
             "month-end, current = live, future = None. None also on "
             "snapshots written before the field existed."
+        ),
+    )
+    common_paid: float | None = Field(
+        default=None,
+        description=(
+            "Common-economy split: what this partner pays in the split "
+            "categories this month, net of reimbursements received. Past = "
+            "posted, current = posted so far + remaining scheduled, future = "
+            "scheduled. None when the split is off or on older snapshots."
+        ),
+    )
+    common_share: float | None = Field(
+        default=None,
+        description="Fair share of the household's common spending this month.",
+    )
+    common_settlement: float | None = Field(
+        default=None,
+        description=(
+            "common_paid - common_share. Positive: the other partner owes "
+            "this partner the amount; negative: this partner owes it."
+        ),
+    )
+    common_settlement_in: float | None = Field(
+        default=None,
+        description=(
+            "Settlement expected to arrive (+) or be paid (-) with THIS "
+            "month's card bill: the previous month's common_settlement for "
+            "the current and first future month, the month's own for later "
+            "future months, None for past months. Already included in net, "
+            "savings_planned and status. everyday_budget includes this "
+            "month's own common_settlement for current/future months."
+        ),
+    )
+    yearly_pots: list[YearlyPot] | None = Field(
+        default=None,
+        description=(
+            "Yearly pots from yearly_pots.json for the snapshot's year: "
+            "spent = the partner's cost in the pot's categories from January "
+            "through this month (not past the current month); split "
+            "categories count at the partner's share. None when no pots."
+        ),
+    )
+    common_settlement_low: float | None = Field(
+        default=None,
+        description=(
+            "Future months only: cautious end of the settlement range — "
+            "common_settlement less this partner's share of what the other "
+            "partner typically buys for the household themselves (average "
+            "of the last 3 complete months). common_settlement is the other "
+            "end (scheduled items only)."
+        ),
+    )
+    everyday_budget_low: float | None = Field(
+        default=None,
+        description=(
+            "Future months only: everyday_budget with common_settlement_low "
+            "in place of common_settlement. everyday_budget is the high end."
         ),
     )
     estimated_cc_bill: float | None

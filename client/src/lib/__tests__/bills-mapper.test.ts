@@ -801,6 +801,66 @@ describe("mapPartnerToEconomy", () => {
     const without = mapPartnerToEconomy(base);
     expect(without.liquidBalance).toBeNull();
     expect(without.liquidBalanceLabel).toBe("");
+
+    // Common split: owed / owes / hidden.
+    const owed = mapPartnerToEconomy({
+      ...base,
+      common_paid: 25_495,
+      common_share: 15_297,
+      common_settlement: 10_198,
+      common_settlement_in: 180,
+    });
+    expect(owed.commonSplitLabel).toBe(
+      "paid 25,495 kr · share 15,297 kr · is owed 10,198 kr",
+    );
+    expect(owed.commonSettlementInLabel).toBe(
+      "+180 kr split settlement counted in net",
+    );
+    // "left / short" includes the settlement, agreeing with the BE net.
+    const lone = (extra: object) =>
+      mapPartnerToEconomy({
+        ...base,
+        salary: 1000,
+        bills: 1200,
+        estimated_cc_bill: 0,
+        real_cc_bill: null,
+        ...extra,
+      }).bar.remainingLabel;
+    expect(lone({})).toBe("200 kr short");
+    expect(lone({ common_settlement_in: 500 })).toBe("300 kr left");
+    const owes = mapPartnerToEconomy({
+      ...base,
+      common_paid: 0,
+      common_share: 10_198,
+      common_settlement: -10_198,
+      common_settlement_in: null,
+    });
+    expect(owes.commonSplitLabel).toBe("paid 0 kr · share 10,198 kr · owes 10,198 kr");
+    expect(owes.commonSettlementInLabel).toBe("");
+    expect(without.commonSplitLabel).toBe("");
+    expect(without.yearlyPotsLabel).toBe("");
+    expect(
+      mapPartnerToEconomy({
+        ...base,
+        yearly_pots: [
+          { name: "Trips", annual: 44_000, spent: 1_200, remaining: 42_800 },
+          { name: "Pets", annual: 4_950, spent: 0, remaining: 4_950 },
+        ],
+      }).yearlyPotsLabel,
+    ).toBe("Trips 1,200 of 44,000 kr · Pets 0 of 4,950 kr");
+    // Future months: settlement and budget shown as a low-to-high range.
+    const ranged = mapPartnerToEconomy({
+      ...base,
+      everyday_budget: 8_699,
+      everyday_budget_low: 6_000,
+      common_paid: 31_889,
+      common_share: 19_133,
+      common_settlement: 12_756,
+      common_settlement_low: 10_057,
+    });
+    expect(ranged.commonSplitLabel).toBe(
+      "paid 31,889 kr · share 19,133 kr · expected +10,057 kr to +12,756 kr · budget 6,000 kr to 8,699 kr",
+    );
   });
 
   it("passes cc_usage_by_category through as ccUsageByCategory (F2 grid R3)", () => {

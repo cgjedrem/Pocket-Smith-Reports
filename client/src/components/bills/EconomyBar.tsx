@@ -155,6 +155,9 @@ export function EconomyBar({
     savingsPlannedLabel,
     savingsDeltaLabel,
     liquidBalanceLabel,
+    commonSplitLabel,
+    yearlyPotsLabel,
+    commonSettlementInLabel,
     realBills,
     realBillsLabel,
     realCcBill,
@@ -220,6 +223,32 @@ export function EconomyBar({
           {s.label} · net {bar.netLabel}
         </span>
       </div>
+
+      {/* Common-economy split: what this partner pays in the shared
+          categories vs their fair share, and last month's settlement
+          already counted in net. Hidden when the split is off. */}
+      {commonSplitLabel ? (
+        <p
+          className="text-[11px] tabular-nums text-foreground/60"
+          data-testid="common-split"
+        >
+          <span className="font-medium text-foreground/75">Common split:</span>{" "}
+          {commonSplitLabel}
+          {commonSettlementInLabel ? ` · ${commonSettlementInLabel}` : ""}
+        </p>
+      ) : null}
+
+      {yearlyPotsLabel ? (
+        <p
+          className="text-[11px] tabular-nums text-foreground/60"
+          data-testid="yearly-pots"
+        >
+          <span className="font-medium text-foreground/75">
+            Yearly pots (spent of pot):
+          </span>{" "}
+          {yearlyPotsLabel}
+        </p>
+      ) : null}
 
       {/* Main row — capsule (or labels list) on the left, savings box on
           the right. Savings box always present. Left side swaps to a

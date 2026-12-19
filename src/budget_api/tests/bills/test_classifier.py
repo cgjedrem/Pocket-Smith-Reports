@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from budget_api.services.bills_classifier import (
     classify_event,
     is_cc_payment,
@@ -85,11 +87,19 @@ def test_classify_personal_spend_on_cc_is_buy():
     assert classify_event(event, ACCOUNT_MAPPINGS, roles) == "buy"
 
 
-def test_classify_personal_spend_on_checking_stays_excluded():
-    """Same personal_spend role on a non-CC account must NOT become a
-    bill — behavior unchanged for checking/savings."""
-    roles = {**CATEGORY_ROLES, "2100015": "personal_spend"}
+@pytest.mark.parametrize("role", ["personal_spend", "investment"])
+def test_classify_personal_or_investment_on_checking_is_bill(role):
+    """2026-12-19: scheduled personal payments (student loan) and fund
+    purchases from the checking account are bills — they leave the
+    account like any other bill."""
+    roles = {**CATEGORY_ROLES, "2100015": role}
     event = _event(1100001, 2100015)
+    assert classify_event(event, ACCOUNT_MAPPINGS, roles) == "bill"
+
+
+def test_classify_personal_spend_on_savings_account_stays_excluded():
+    roles = {**CATEGORY_ROLES, "2100015": "personal_spend"}
+    event = _event(1100002, 2100015)
     assert classify_event(event, ACCOUNT_MAPPINGS, roles) == "excluded"
 
 
