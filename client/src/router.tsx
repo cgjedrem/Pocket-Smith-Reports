@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate } from "react-router-dom";
 import { AppLayout } from "@/layouts/AppLayout";
 import { BillsPage } from "@/pages/BillsPage";
 import { BillsPreviewPage } from "@/pages/BillsPreviewPage";
+import { BudgetPage } from "@/pages/BudgetPage";
 import { DocsPage } from "@/pages/DocsPage";
 import { DataCoveragePage } from "@/pages/DataCoveragePage";
 import { LifestyleCreepPage } from "@/pages/LifestyleCreepPage";
@@ -22,6 +23,7 @@ export const router = createBrowserRouter([
       { path: "reports", element: <MonthlyReportsPage /> },
       { path: "mega-reports", element: <MegaReportsPage /> },
       { path: "bills", element: <BillsPage /> },
+      { path: "budget", element: <BudgetPage /> },
       { path: "data-coverage", element: <DataCoveragePage /> },
       { path: "bills-preview", element: <BillsPreviewPage /> },
       { path: "lifestyle-creep", element: <LifestyleCreepPage /> },

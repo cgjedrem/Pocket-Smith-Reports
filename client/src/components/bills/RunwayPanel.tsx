@@ -92,7 +92,7 @@ export function RunwayPanel() {
             <div className="text-sm">
               <p>As of {runwayMonth(data.as_of_month)} · {data.included_month_count} of 3 completed months included.</p>
               <p>Included months: {data.included_months.length ? data.included_months.map(runwayMonth).join(", ") : "None"}. At least two required; no older backfill.</p>
-              <p className="mt-1 text-xs text-muted-foreground">Independent of the Bills display window. Month-by-month source coverage and provenance dates are on <Link className="underline" to="/data-coverage">Data coverage</Link>.</p>
+              <p className="mt-1 text-xs text-muted-foreground">Month-by-month source coverage and provenance dates are on <Link className="underline" to="/data-coverage">Data coverage</Link>.</p>
             </div>
             <div>
               <h3 className="mb-2 font-semibold">Selected reserve accounts</h3>

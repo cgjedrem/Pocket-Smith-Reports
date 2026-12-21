@@ -323,6 +323,8 @@ export interface PartnerEconomy {
   /** Common-economy split, this month: + = the other partner owes this
    * partner, − = this partner owes. Null/absent → line hidden. */
   commonSettlement?: number | null;
+  /** Yearly pots for the snapshot's year (raw, for the pots panel). */
+  yearlyPots?: { name: string; annual: number; spent: number; remaining: number }[] | null;
   /** e.g. "Trips 1,200 of 44,000 kr · Pets 0 of 4,950 kr". "" → hidden. */
   yearlyPotsLabel?: string;
   /** e.g. "paid 31,889 kr · share 19,133 kr · is owed 12,756 kr". */
