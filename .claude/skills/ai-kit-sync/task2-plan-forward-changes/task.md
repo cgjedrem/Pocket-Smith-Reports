@@ -11,6 +11,7 @@ INTERACTIVE STOP 1. Convert the scan items into a decision list and get {request
    - What changed and where it came from (source repo + path)
    - Concrete options, as applicable:
      - `promote` — copy into ENSO canonical (`packages/_base/.apm/agents/`, `skills/{category}/`, `workflows/{category}/`)
+     - `runtime-parity` items: `apply-to-other-runtime` / `skip`. `stale-runtime` items: `remove-in-task4` / `keep`
      - `skip` — leave ENSO as-is
      - `rename-category` — promote, but under a different `{category}` than proposed
      - `resolve-conflict-which-way` — for `action: conflict` and `preset-divergence` items, pick which side wins (project A / project B / ENSO canonical / keep both with rename)

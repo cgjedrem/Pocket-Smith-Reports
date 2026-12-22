@@ -11,6 +11,7 @@ Apply exactly the approved forward items into ENSO canonical on a fresh branch, 
 1. Create branch `{sync_branch}` from a freshly fetched ENSO default branch — never reuse a stale local base.
 2. Apply only the approved items:
    - Agent definitions → `packages/_base/.apm/agents/*.agent.md`
+   - Per-runtime package agents → `packages/<pkg>/copilot/.apm/agents/` or `packages/<pkg>/claude/.apm/agents/`, matching the item's `runtime`. A `runtime-parity` item writes the same shared-wording hunk to the other runtime's file and leaves its runtime-owned content alone. Claude agents keep Claude frontmatter (`name`, `description`, `model`, `effort`, `disallowedTools`, `color`)
    - Skills → `skills/{category}/<name>/` (category per approval)
    - Workflows → `workflows/{category}/<name>/` — and register **markdown-shape** workflows (dirs with `workflow.md`) in `workflows/workflowindex.md`; YAML packs (`workflow.yml` + overlays) are not indexed (see step 3 validation)
    - Preset-divergence resolutions → update the canonical agent definition only; `.specify/` presets do not exist ENSO-side

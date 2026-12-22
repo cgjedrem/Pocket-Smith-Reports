@@ -6,7 +6,7 @@ description: APM project for pocket-smith-reports
 # > auto-detect from filesystem.
 # Accepted values: agent-skills, antigravity, claude, codex, copilot, cursor, gemini, grok-bot, grok-build, hermes, kiro, opencode, windsurf
 targets:
-  - copilot
+  - claude
 dependencies:
   apm:
     - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
