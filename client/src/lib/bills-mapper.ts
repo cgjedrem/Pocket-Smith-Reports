@@ -198,6 +198,7 @@ export function mapPartnerToEconomy(
       partner.savings_delta != null ? formatSignedKr(partner.savings_delta) : "",
     liquidBalanceLabel:
       partner.liquid_balance != null ? formatKr(partner.liquid_balance) : "",
+    yearlyPots: partner.yearly_pots ?? null,
     yearlyPotsLabel: (partner.yearly_pots ?? [])
       .map(
         (pot) =>

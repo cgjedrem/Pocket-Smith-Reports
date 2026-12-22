@@ -54,6 +54,19 @@ export function AppLayout() {
             Mega Reports
           </NavLink>
           <NavLink
+            to="/budget"
+            className={({ isActive }) =>
+              cn(
+                "border-b-2 border-transparent px-2 py-1 text-base no-underline",
+                isActive
+                  ? "border-accent text-accent"
+                  : "text-muted-foreground hover:text-foreground",
+              )
+            }
+          >
+            Budget
+          </NavLink>
+          <NavLink
             to="/bills"
             className={({ isActive }) =>
               cn(
