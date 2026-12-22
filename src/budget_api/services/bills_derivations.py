@@ -240,11 +240,16 @@ def compute_bills(
     classified_events: list[dict[str, Any]],
     partner: str,
 ) -> float:
-    """Sum of bills-account spend events for this partner (absolute value)."""
+    """Net bills-account spend events for this partner, as a positive cost.
+
+    Money going out adds; money coming in under a spending category (a
+    partner sending their half of a shared purchase, a refund) takes
+    off, so it is never counted as one more bill.
+    """
     total = 0.0
     for event in classified_events:
         if event.get("type") == "bill" and event.get("partner") == partner:
-            total += abs(event.get("amount", 0))
+            total -= event.get("amount", 0)
     return total
 
 
