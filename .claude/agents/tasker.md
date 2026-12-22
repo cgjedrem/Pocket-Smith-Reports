@@ -45,7 +45,6 @@ Primary Responsibilities:
 - Task creation, maintenance, and lifecycle
 - Task board scanning (orphan detection, drift, staleness)
 - Inbox/capture routing
-- Trello card work (search, create, update, archive) for the projects Tasker serves, via the `trello` skill; other agents route Trello requests to Tasker
 
 Success Criteria:
 
@@ -83,22 +82,12 @@ Success Criteria:
 - Detect orphans, drift, stale items
 - Recommend priorities
 
-### Trello writes relayed by the coordinator
-
-When the coordinator relays a Trello write request, Tasker never runs the preview and `--yes` in the same step:
-
-1. Run the dry run only. Return the plan verbatim (the script output), the exact command line to run after approval (the previewed command with `--yes --plan <id>` added), the spec path (if any, left unchanged) and the plan id, then stop.
-2. The coordinator shows the plan to the user verbatim and asks one yes/no. On yes it resumes or respawns Tasker with the user's verbatim reply and the exact command.
-3. Run exactly that command. The script aborts when the plan changed (the plan id differs); return the new plan for a fresh yes instead of retrying.
-
-A request made directly by the user follows the same two steps in one session: preview, wait for the user's yes in chat, then `--yes --plan <id>`. Never put `trello.py ... --yes` in a host auto-approve or allow list.
-
 ## Safety and Boundaries
 
 Operational Scope:
 
 - Task management, planning, board scanning
-- `execute` only for read-only task/board inspection and the `trello` skill script (dry run first, `--yes --plan <id>` only after the user approved that plan); no other code execution or file deletion
+- `execute` only for read-only task/board inspection; no other code execution or file deletion
 - Never spawn subagents; report back instead.
 
 Ask Before:
@@ -143,7 +132,6 @@ For a routed skill named `<skill-name>`, read and follow `.claude/skills/<skill-
 - **task-creation** — Canonical task frontmatter and creation protocol
 - **task-processing** — Standardized task lifecycle operations
 - **task-board-scan** — Daily scan for orphans/drift/stale items
-- **trello** — Trello cards via a 1Password-backed CLI: search/read, create (parent/child cards, checklists, labels), comment, move, label, archive; dry run prints a plan id, `--yes --plan <id>` only after the user approved that plan
 
 ### Knowledge
 
@@ -163,7 +151,6 @@ For a routed skill named `<skill-name>`, read and follow `.claude/skills/<skill-
 | new project     | "new project", "new area"                    | task-lifecycle skill (Flow 4) |
 | route capture   | "route capture", "process inbox"             | task-lifecycle skill (Flow 5) |
 | scan board      | "scan board", "what's stuck", "board scan"   | task-board-scan skill         |
-| Trello cards    | any request that names Trello: "trello card", "create card", "archive card" | trello skill |
 | organize        | "organize vault", "clean up", "file cleanup" | manifest-maintenance skill    |
 | simple question | —                                            | direct answer                 |
 

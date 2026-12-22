@@ -6,7 +6,7 @@ dependencies:
 - repo_url: enso-dev-beep/enso-skills-and-scripts
   name: pocket-smith-reports-ai-kit
   host: github.com
-  resolved_commit: a577c4316d33a11552123845afe5b1c33115172a
+  resolved_commit: 800966c523c283acdd323fb8b6cc6eccc9916368
   version: 3.0.0
   virtual_path: packages/pocket-smith-reports
   is_virtual: true
@@ -25,11 +25,11 @@ dependencies:
     .claude/skills/dream/session-start.sh: sha256:1180276d76edce68549c7317dd38ed64c3fa7354f1aa19483bce9e295a9cf425
     .claude/skills/dream/should-dream.sh: sha256:348bc06fcfc496f920c6326b1b28b05fc8ba6c2beee4576a3ab314e70aaf47cf
     .claude/skills/mega-recommendations/SKILL.md: sha256:344980213a3bbdea9619720d8519d1a5ec0d32a0db080bfd0b52f423dece1fc7
-  content_hash: sha256:e0d59aa4702fa9ce0670ea3954f6611fa0debd24d109c452e547771c3567bfed
+  content_hash: sha256:73cdfd44bac0eb5ae22ada648ee43b3a7995073938e2e2ba8493d662a8745988
 - repo_url: enso-dev-beep/enso-skills-and-scripts
   name: enso-fullstack-skills
   host: github.com
-  resolved_commit: a577c4316d33a11552123845afe5b1c33115172a
+  resolved_commit: 800966c523c283acdd323fb8b6cc6eccc9916368
   version: 1.0.0
   virtual_path: packages/_fullstack-skills
   is_virtual: true
@@ -48,7 +48,7 @@ dependencies:
 - repo_url: enso-dev-beep/enso-skills-and-scripts
   name: pocket-smith-reports-claude-agents
   host: github.com
-  resolved_commit: a577c4316d33a11552123845afe5b1c33115172a
+  resolved_commit: 800966c523c283acdd323fb8b6cc6eccc9916368
   version: 3.0.0
   virtual_path: packages/pocket-smith-reports/claude
   is_virtual: true
@@ -68,18 +68,18 @@ dependencies:
     .claude/agents/architect.md: sha256:5bd088835f8d76d2d785312bb3efaada529b0233bd1aaaac5db66598b00eda86
     .claude/agents/backend-dev.md: sha256:659bc3e93ef9882e1dea7a2b5fe928e8b7ce01cad69b6306d64f5743d08da80c
     .claude/agents/code-explorer.md: sha256:9fe3a35b36549aca80ee663ae779259cc5cc09d6c5cfb25de7c13b4276c19eef
-    .claude/agents/coordinator.md: sha256:58f75e971db3e9464533e0c77473fd4fb9433247889c4557b775ce7990925125
+    .claude/agents/coordinator.md: sha256:83d92d6b1a821dee272447cd76c0a0b8792b49e034e55ea64b204861eae84373
     .claude/agents/editor.md: sha256:aae6429d8a9e80da304448ed59ed2ab25c22b12317ff991d85e6dbb7629c490b
     .claude/agents/frontend-dev.md: sha256:455ffd1f7bb921f9c10652bc762d5fa84ca99c611c9d198f5d20bcfe50450628
     .claude/agents/qa-reviewer.md: sha256:b5063180dc212c6b339317adf51e642e4461ce7614d0699de16dcdee672e435b
-    .claude/agents/tasker.md: sha256:469b8fdefdb29dbd4f80fbcb98c7179945c26e5ad69ab7883bff3720e4b80ee8
-  content_hash: sha256:ff9acd9c75c9b092e86a02864baba060b344dcd8c3f7c4e4cc266a288f15d316
+    .claude/agents/tasker.md: sha256:4909d20751081af8f9a93eba2b8eccd493e8bf06737e793dc6a1ab7cd19a71fb
+  content_hash: sha256:636b48c66db9a8a4cbb6cbedf7ea2200f2f59490374c48bd3cd16852d211e8ac
   package_targets:
   - claude
 - repo_url: enso-dev-beep/enso-skills-and-scripts
   name: enso-core-skills
   host: github.com
-  resolved_commit: a577c4316d33a11552123845afe5b1c33115172a
+  resolved_commit: 800966c523c283acdd323fb8b6cc6eccc9916368
   version: 1.0.0
   virtual_path: packages/_core-skills
   is_virtual: true
@@ -267,10 +267,6 @@ dependencies:
   - .claude/skills/tdd/tests.md
   - .claude/skills/testing-strategy
   - .claude/skills/testing-strategy/SKILL.md
-  - .claude/skills/trello
-  - .claude/skills/trello/SKILL.md
-  - .claude/skills/trello/profiles/frivillighet.json
-  - .claude/skills/trello/scripts/trello.py
   - .claude/skills/triage
   - .claude/skills/triage/AGENT-BRIEF.md
   - .claude/skills/triage/OUT-OF-SCOPE.md
@@ -376,14 +372,11 @@ dependencies:
     .claude/skills/tdd/mocking.md: sha256:3ceb807fdf4a47d6a93d4d9a891e5ba6d362a6247bd08adc451feebfc17361ef
     .claude/skills/tdd/tests.md: sha256:859f9e592c188fda4fc7277dd180e4ce9c7a2e13f6efe1f6f29eccc9d28c106a
     .claude/skills/testing-strategy/SKILL.md: sha256:46dd43f4846b20985b42d183644cec65a2fa0410ef72bad1456267dc701356f9
-    .claude/skills/trello/SKILL.md: sha256:b801f06d690baf532ffb2070f2876f0303f14c17862438555a5f8f51571337e4
-    .claude/skills/trello/profiles/frivillighet.json: sha256:9098370062cec0a850e5e90751d25dbddd1124af8826a65dd8132aa6cf8ab635
-    .claude/skills/trello/scripts/trello.py: sha256:c3f02e3c78fc0a95d20548e03d9c22390e2c8fa9ec94af9aa6975f2d5e81bba4
     .claude/skills/triage/AGENT-BRIEF.md: sha256:5b78d347cc53f6bcf7b875106005ccf5315055fa4cf75eb28d41e96ee426d27b
     .claude/skills/triage/OUT-OF-SCOPE.md: sha256:2526f998fd7ca5e956d3f6f234bcc2431a5971ee769f1148ddc60b92f04d5914
     .claude/skills/triage/SKILL.md: sha256:d45827c299c021f77b0f146fefa3ee679b13f99e9a2ffdf48e8de2347adeefe1
     .claude/skills/triage/agents/openai.yaml: sha256:2e683717720cf456d165d0bb1a68bb600d0b6a8ccb61841c172e50d26f95351c
-  content_hash: sha256:7a9628ca07031235fbe36adb7a3a8cfdbc9b26e37759ca66f661685d1e90b382
+  content_hash: sha256:afe2194328bc0302cfefcce488a93f5db4423f1d4d6f5e3749917a92c9496946
 deployments:
 - kind: project-relative
   target: claude
@@ -420,7 +413,7 @@ deployments:
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports/claude
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports/claude
-  content_hash: sha256:58f75e971db3e9464533e0c77473fd4fb9433247889c4557b775ce7990925125
+  content_hash: sha256:83d92d6b1a821dee272447cd76c0a0b8792b49e034e55ea64b204861eae84373
 - kind: project-relative
   target: claude
   value: .claude/agents/editor.md
@@ -456,7 +449,7 @@ deployments:
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports/claude
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports/claude
-  content_hash: sha256:469b8fdefdb29dbd4f80fbcb98c7179945c26e5ad69ab7883bff3720e4b80ee8
+  content_hash: sha256:4909d20751081af8f9a93eba2b8eccd493e8bf06737e793dc6a1ab7cd19a71fb
 - kind: project-relative
   target: claude
   value: .claude/skills/adr-writer
@@ -2176,42 +2169,6 @@ deployments:
   - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:46dd43f4846b20985b42d183644cec65a2fa0410ef72bad1456267dc701356f9
-- kind: project-relative
-  target: claude
-  value: .claude/skills/trello
-  runtime: null
-  scope: project
-  owners:
-  - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: null
-- kind: project-relative
-  target: claude
-  value: .claude/skills/trello/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: sha256:b801f06d690baf532ffb2070f2876f0303f14c17862438555a5f8f51571337e4
-- kind: project-relative
-  target: claude
-  value: .claude/skills/trello/profiles/frivillighet.json
-  runtime: null
-  scope: project
-  owners:
-  - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: sha256:9098370062cec0a850e5e90751d25dbddd1124af8826a65dd8132aa6cf8ab635
-- kind: project-relative
-  target: claude
-  value: .claude/skills/trello/scripts/trello.py
-  runtime: null
-  scope: project
-  owners:
-  - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: sha256:c3f02e3c78fc0a95d20548e03d9c22390e2c8fa9ec94af9aa6975f2d5e81bba4
 - kind: project-relative
   target: claude
   value: .claude/skills/triage
