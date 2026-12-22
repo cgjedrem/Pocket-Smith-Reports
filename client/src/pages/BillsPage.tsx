@@ -1,7 +1,8 @@
 // Bills page — wraps BillsDashboard. Window picker (past/future months) +
 // explicit Apply button. Month is always the current local month — no
 // selector. Committed window is mirrored to query params (?past=, ?future=).
-// Lifestyle creep detector lives on its own tab (pages/LifestyleCreepPage).
+// Lifestyle creep detector lives on its own tab (pages/LifestyleCreepPage);
+// Runway & Burn Rate lives on the Budget tab (pages/BudgetPage).
 
 import { useCallback, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -13,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { BillsDashboard } from "@/components/bills/BillsDashboard";
 import { BillsMonthSelect } from "@/components/bills/BillsMonthSelect";
 import { HouseholdSummary } from "@/components/bills/HouseholdSummary";
-import { RunwayPanel } from "@/components/bills/RunwayPanel";
+import { YearlyPotsPanel } from "@/components/bills/YearlyPotsPanel";
 import { BillsNotFoundAlert } from "@/components/bills/BillsNotFoundAlert";
 import { BillsStaleBadge } from "@/components/bills/BillsStaleBadge";
 import { BillsWarningBanner } from "@/components/bills/BillsWarningBanner";
@@ -194,10 +195,9 @@ export function BillsPage() {
           ) : <p className="text-sm text-muted-foreground">No Bills snapshots available.</p>}
         </>
       )}
-      {/* Stable mount — Bills branches and display window never reset Runway. */}
-      <RunwayPanel />
       {showDashboard && (
         <>
+          <YearlyPotsPanel />
           <BillsDashboard onEventClick={openDialog} />
           <EventDetailDialog
             open={dialogState.open}

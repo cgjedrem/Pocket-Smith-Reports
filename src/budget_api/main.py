@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 from budget_api.routers import (
     accounts,
     bills,
+    budget,
     categories,
     category_mappings,
     mega_reports,
@@ -96,6 +97,7 @@ app.include_router(mega_reports.router, prefix="/api")  # /api/mega-reports/*
 app.include_router(category_mappings.router, prefix="/api")  # /api/category-mappings
 app.include_router(bills.router, prefix="/api")  # /api/bills/dashboard
 app.include_router(runway.router, prefix="/api")  # Local runway result + selection.
+app.include_router(budget.router, prefix="/api")  # /api/budget/overview
 
 
 # no-store allow-list: the three /api/bills/dashboard* reads, the runway result
@@ -111,6 +113,7 @@ _NO_STORE_PATHS = frozenset(
         "/api/bills/runway",
         "/api/settings/runway",
         "/api/bills/lifestyle-creep",
+        "/api/budget/overview",
     }
 )
 

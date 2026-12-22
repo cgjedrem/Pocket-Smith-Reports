@@ -40,7 +40,6 @@ describe("BillsPreviewPage", () => {
     );
     expect(screen.getByRole("heading", { name: /bills/i })).toBeInTheDocument();
     expect(screen.getByText(/no snapshot for/i)).toBeInTheDocument();
-    await screen.findByText("1.3 months");
   });
 
   it("renders the Run sync button", async () => {
@@ -52,6 +51,5 @@ describe("BillsPreviewPage", () => {
     expect(
       screen.getByRole("button", { name: /run sync/i }),
     ).toBeInTheDocument();
-    await screen.findByText("1.3 months");
   });
 });
