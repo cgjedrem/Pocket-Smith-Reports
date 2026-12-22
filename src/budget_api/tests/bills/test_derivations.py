@@ -76,6 +76,18 @@ def test_compute_bills_sums_spend_events():
     assert compute_bills(events, "Fixture A") == 18500
 
 
+def test_compute_bills_money_coming_in_reduces_the_total():
+    # A partner's half of a shared purchase arrives on the bills account
+    # in the purchase's own category: it offsets, it is not a second bill.
+    events = [
+        {"type": "bill", "partner": "Fixture A", "amount": -9000},
+        {"type": "bill", "partner": "Fixture A", "amount": 4000},
+        {"type": "bill", "partner": "Fixture B", "amount": 700},
+    ]
+    assert compute_bills(events, "Fixture A") == 5000
+    assert compute_bills(events, "Fixture B") == -700
+
+
 # -- compute_planned_cc_buys ------------------------------------------------
 
 
