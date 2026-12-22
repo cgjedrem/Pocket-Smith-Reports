@@ -200,9 +200,9 @@ Never put credentials, private financial data, or sensitive personal information
 in agent memory.
 
 #### Mandatory: Iteration Log
-After each significant pipeline event, coordinator MUST call the helper bundled with the installed skill (`.agents/skills/feature-development/scripts/iteration_log.py` in consuming repos; canonical authoring home: this repo's `workflows/development/feature-development/scripts/`). On Windows use `py -3` instead of `python3`:
+After each significant pipeline event, coordinator MUST call the helper bundled with the installed skill (`.claude/skills/feature-development/scripts/iteration_log.py` under Claude Code, `.agents/skills/feature-development/scripts/iteration_log.py` under Copilot; canonical authoring home: this repo's `workflows/development/feature-development/scripts/`). On Windows use `py -3` instead of `python3`:
 ```bash
-python3 .agents/skills/feature-development/scripts/iteration_log.py \
+python3 <installed skill dir>/feature-development/scripts/iteration_log.py \
   --project {slug} --version {N} --status {status} --phase {phase} \
   --reason "{reason}" --changes "{what changed}" \
   --session {transcript_path} --tokens {token_count} --runtime {seconds} \

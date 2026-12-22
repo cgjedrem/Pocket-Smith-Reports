@@ -6,7 +6,7 @@ dependencies:
 - repo_url: enso-dev-beep/enso-skills-and-scripts
   name: pocket-smith-reports-ai-kit
   host: github.com
-  resolved_commit: b53cc2a3d579b4549bac280c1f0d7ff22980fa89
+  resolved_commit: a577c4316d33a11552123845afe5b1c33115172a
   version: 3.0.0
   virtual_path: packages/pocket-smith-reports
   is_virtual: true
@@ -20,16 +20,16 @@ dependencies:
   - .claude/skills/mega-recommendations
   - .claude/skills/mega-recommendations/SKILL.md
   deployed_file_hashes:
-    .claude/skills/dream/SKILL.md: sha256:b2a501f7d57758bd19df321b2dd3a355c75bd7f051f19efa7c94d52b1795bd95
+    .claude/skills/dream/SKILL.md: sha256:d8c28d2259ddd929cb4777b891303c8ad5e23b1af73907dca3102477dc4f09b3
     .claude/skills/dream/dream-hook.sh: sha256:ce2bada4c656f17ea60b4320c1af0bf9d241852d541f058fe7cd2be79beac557
     .claude/skills/dream/session-start.sh: sha256:1180276d76edce68549c7317dd38ed64c3fa7354f1aa19483bce9e295a9cf425
     .claude/skills/dream/should-dream.sh: sha256:348bc06fcfc496f920c6326b1b28b05fc8ba6c2beee4576a3ab314e70aaf47cf
     .claude/skills/mega-recommendations/SKILL.md: sha256:344980213a3bbdea9619720d8519d1a5ec0d32a0db080bfd0b52f423dece1fc7
-  content_hash: sha256:85adce9a8a9d00d4c9ed59b60c301fe66f0ff03a04c96bd993806bbb7286bef6
+  content_hash: sha256:e0d59aa4702fa9ce0670ea3954f6611fa0debd24d109c452e547771c3567bfed
 - repo_url: enso-dev-beep/enso-skills-and-scripts
   name: enso-fullstack-skills
   host: github.com
-  resolved_commit: b53cc2a3d579b4549bac280c1f0d7ff22980fa89
+  resolved_commit: a577c4316d33a11552123845afe5b1c33115172a
   version: 1.0.0
   virtual_path: packages/_fullstack-skills
   is_virtual: true
@@ -48,7 +48,7 @@ dependencies:
 - repo_url: enso-dev-beep/enso-skills-and-scripts
   name: pocket-smith-reports-claude-agents
   host: github.com
-  resolved_commit: b53cc2a3d579b4549bac280c1f0d7ff22980fa89
+  resolved_commit: a577c4316d33a11552123845afe5b1c33115172a
   version: 3.0.0
   virtual_path: packages/pocket-smith-reports/claude
   is_virtual: true
@@ -68,18 +68,18 @@ dependencies:
     .claude/agents/architect.md: sha256:5bd088835f8d76d2d785312bb3efaada529b0233bd1aaaac5db66598b00eda86
     .claude/agents/backend-dev.md: sha256:659bc3e93ef9882e1dea7a2b5fe928e8b7ce01cad69b6306d64f5743d08da80c
     .claude/agents/code-explorer.md: sha256:9fe3a35b36549aca80ee663ae779259cc5cc09d6c5cfb25de7c13b4276c19eef
-    .claude/agents/coordinator.md: sha256:984f3c677dec9c53326f3bad72a3f1c17f60942c34d8b44d3a306d24cfe8c525
+    .claude/agents/coordinator.md: sha256:58f75e971db3e9464533e0c77473fd4fb9433247889c4557b775ce7990925125
     .claude/agents/editor.md: sha256:aae6429d8a9e80da304448ed59ed2ab25c22b12317ff991d85e6dbb7629c490b
     .claude/agents/frontend-dev.md: sha256:455ffd1f7bb921f9c10652bc762d5fa84ca99c611c9d198f5d20bcfe50450628
     .claude/agents/qa-reviewer.md: sha256:b5063180dc212c6b339317adf51e642e4461ce7614d0699de16dcdee672e435b
     .claude/agents/tasker.md: sha256:469b8fdefdb29dbd4f80fbcb98c7179945c26e5ad69ab7883bff3720e4b80ee8
-  content_hash: sha256:65fc44d3e3ddfdbee5674db66508598d7f884da6794b4993d54f6b6365412a9e
+  content_hash: sha256:ff9acd9c75c9b092e86a02864baba060b344dcd8c3f7c4e4cc266a288f15d316
   package_targets:
   - claude
 - repo_url: enso-dev-beep/enso-skills-and-scripts
   name: enso-core-skills
   host: github.com
-  resolved_commit: b53cc2a3d579b4549bac280c1f0d7ff22980fa89
+  resolved_commit: a577c4316d33a11552123845afe5b1c33115172a
   version: 1.0.0
   virtual_path: packages/_core-skills
   is_virtual: true
@@ -300,7 +300,7 @@ dependencies:
     .claude/skills/dual-axis-review/SKILL.md: sha256:91eda772826d907c33120d2f7dfc27e2553f5ed330e119e90ef2011033761f05
     .claude/skills/epic-review/SKILL.md: sha256:59906f4e32a4545cc11844c5425d83606a79792495a9c8ca8b21a6a93914c01a
     .claude/skills/evidence-contract/SKILL.md: sha256:415faa92d72367a8c12b158b6d882f3940cd7112e897f5c0886dee98002c04ba
-    .claude/skills/feature-development/SKILL.md: sha256:79d772b7444634cd6b5ef10eced0f65242990df61f663ab34e6411c9f8b5182c
+    .claude/skills/feature-development/SKILL.md: sha256:b66a3e40d8acb641ba3a256cf8050647ab0dc1dad6012433538b1e45a9feb2ed
     .claude/skills/feature-development/references/iteration-log-template.md: sha256:bafdf259aa8772b87a4e8af08d049642d51d94cf806e8cdda4295067ff4a656a
     .claude/skills/feature-development/scripts/iteration_log.py: sha256:a54b4235a07ced4c38a619acd2033c9011227c2ceb489ae777a6cae43e31d40d
     .claude/skills/git-workflow/SKILL.md: sha256:d20cb0342f828393c61cde1852d987647721c787261a1634a8ccce65e812f2a9
@@ -351,7 +351,7 @@ dependencies:
     .claude/skills/speckit-git-remote/SKILL.md: sha256:b7a9106fffa104718e95ff4a5fcf90aa4439001b1f233a3c5ea9ce6d64fa527f
     .claude/skills/speckit-git-validate/SKILL.md: sha256:3aabdd2dd18c120235c5c52ec5f3c90d09e317c6307c0faae8ef381a3487d045
     .claude/skills/speckit-implement/SKILL.md: sha256:28b5c7d15975e4a940b81d26d620a1bd982e9a6fcb4ada2770c9047c5d92173b
-    .claude/skills/speckit-parallel-spawn/SKILL.md: sha256:fc40d3c79682daf44193a6820aa3068cf0237e5516342b211043684934ada0fc
+    .claude/skills/speckit-parallel-spawn/SKILL.md: sha256:b4756236a1252cf40c647d49ab4ebc0be4ae0bc7eee5412cb7fd772bfca5d9d3
     .claude/skills/speckit-plan-review-gate-check/SKILL.md: sha256:75b572459b062408a344c5e93f0a317e9442ee42572ae1ad0906f815665c7061
     .claude/skills/speckit-plan/SKILL.md: sha256:bcf0cb60fa6641e1a0e3705effc9000bf2e89d8baeb41d8b227ca3894c0428c1
     .claude/skills/speckit-red-team-gate/SKILL.md: sha256:3a683788b4c485a9b2bf9f995930b64237ff4dc199c4076bf8efe39af1ffed96
@@ -383,7 +383,7 @@ dependencies:
     .claude/skills/triage/OUT-OF-SCOPE.md: sha256:2526f998fd7ca5e956d3f6f234bcc2431a5971ee769f1148ddc60b92f04d5914
     .claude/skills/triage/SKILL.md: sha256:d45827c299c021f77b0f146fefa3ee679b13f99e9a2ffdf48e8de2347adeefe1
     .claude/skills/triage/agents/openai.yaml: sha256:2e683717720cf456d165d0bb1a68bb600d0b6a8ccb61841c172e50d26f95351c
-  content_hash: sha256:f29b83a30d971b8e173951890c62b7b3952b2bbad4c07c415df77142694759b2
+  content_hash: sha256:7a9628ca07031235fbe36adb7a3a8cfdbc9b26e37759ca66f661685d1e90b382
 deployments:
 - kind: project-relative
   target: claude
@@ -420,7 +420,7 @@ deployments:
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports/claude
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports/claude
-  content_hash: sha256:984f3c677dec9c53326f3bad72a3f1c17f60942c34d8b44d3a306d24cfe8c525
+  content_hash: sha256:58f75e971db3e9464533e0c77473fd4fb9433247889c4557b775ce7990925125
 - kind: project-relative
   target: claude
   value: .claude/agents/editor.md
@@ -780,7 +780,7 @@ deployments:
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
-  content_hash: sha256:b2a501f7d57758bd19df321b2dd3a355c75bd7f051f19efa7c94d52b1795bd95
+  content_hash: sha256:d8c28d2259ddd929cb4777b891303c8ad5e23b1af73907dca3102477dc4f09b3
 - kind: project-relative
   target: claude
   value: .claude/skills/dream/dream-hook.sh
@@ -879,7 +879,7 @@ deployments:
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: sha256:79d772b7444634cd6b5ef10eced0f65242990df61f663ab34e6411c9f8b5182c
+  content_hash: sha256:b66a3e40d8acb641ba3a256cf8050647ab0dc1dad6012433538b1e45a9feb2ed
 - kind: project-relative
   target: claude
   value: .claude/skills/feature-development/references/iteration-log-template.md
@@ -1779,7 +1779,7 @@ deployments:
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: sha256:fc40d3c79682daf44193a6820aa3068cf0237e5516342b211043684934ada0fc
+  content_hash: sha256:b4756236a1252cf40c647d49ab4ebc0be4ae0bc7eee5412cb7fd772bfca5d9d3
 - kind: project-relative
   target: claude
   value: .claude/skills/speckit-plan

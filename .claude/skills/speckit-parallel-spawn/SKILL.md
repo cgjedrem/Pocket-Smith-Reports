@@ -48,7 +48,7 @@ Soft guidance, not a rule: when several children will touch the same UI files (o
 4. **Kickoff contract (`A2A-Compact`, `<=250` words).** Invoke `create_session`
    with `workspace_type: "worktree"`, `notify_on_idle: "once"`,
    `coordinate_with_creator: true`, and `kickoff.agent: "coordinator"`. Use the
-   `Child-session kickoff template` in `.github/agents/coordinator.agent.md`
+   `Child-session kickoff template` in the installed coordinator agent (`.claude/agents/coordinator.md` under Claude Code, `.github/agents/coordinator.agent.md` under Copilot)
    (pointer-only: cite `specs/<n>/spec.md`, `plan.md`, `tasks.md` paths instead
    of pasting artifact bodies); fill the verbatim request separately from parent
    instructions, exact deliverable, authorized mutations, prohibitions,

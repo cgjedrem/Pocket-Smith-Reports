@@ -359,9 +359,7 @@ The following workflows are available at `.claude/skills/`:
 | Workflow                    | Trigger Cues                         | Outcome                            |
 | --------------------------- | ------------------------------------ | ---------------------------------- |
 | `feature-development`       | "build feature", "implement feature" | 5-phase feature pipeline           |
-| `grouped-commits-enso-repo` | "group commits", "batch commit"      | Stage and commit in logical groups |
 | `screenshot-on-completion`  | UI task completes                    | Playwright screenshot of changes   |
-| `knowledge/session-self-analysis` | "self analysis", "session analysis", "retrospective", "agent post-mortem" | Boundary-first session retro; proposals behind approval gate (task5 opt-in) |
 
 ## Event Routing
 

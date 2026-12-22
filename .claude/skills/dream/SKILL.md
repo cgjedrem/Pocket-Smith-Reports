@@ -211,6 +211,8 @@ docs/dreams/.dream-pending
 
 2. After a run, the new report and the updated `.last-dream-epoch` show up in `git status`. Commit them together with the memory changes of that run, under the repository's normal commit approval rules.
 
+**Exception: repositories that keep memory out of git.** If the repo's `.gitignore` already ignores `memory.md`, `docs/memory/` or `docs/dreams/` (for example a public repository), that choice wins: leave the ignore rules as they are, write memory and reports locally only, and never force-add them.
+
 ## Run Report and State Update
 
 At end of successful run:
