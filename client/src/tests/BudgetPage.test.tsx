@@ -99,7 +99,7 @@ describe("BudgetPage", () => {
     expect(monthly.queryByText("Travel")).not.toBeInTheDocument();
     const yearly = a.getAllByTestId("budget-yearly-row");
     expect(yearly).toHaveLength(1);
-    expect(yearly[0]).toHaveTextContent("6,600 kr of 33,000 kr");
+    expect(yearly[0]).toHaveTextContent("6,600 kr spent of 33,000 kr");
     expect(yearly[0]).toHaveTextContent("26,400 kr left for 2031");
     // Biggest cut first: Travel 70,000 → 33,000.
     const compare = a.getAllByTestId("budget-compare-row");

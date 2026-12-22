@@ -12,6 +12,8 @@ import { formatKr, formatSignedKr, partnerDotClass } from "@/components/bills/fi
 import { useBudgetOverview } from "@/hooks/useBudgetOverview";
 import { useAmountsHidden } from "@/lib/privacy-store";
 import { cn } from "@/lib/utils";
+
+import { PotCard, PotGroupHeader } from "./PotCard";
 import type { BudgetOverviewResponse, BudgetPartner, BudgetRow } from "@/types/budget";
 
 const GROUP_LABEL: Record<string, string> = {
@@ -139,7 +141,7 @@ function YearlyList({ rows, year }: { rows: BudgetRow[]; year: number }) {
         const used = r.budget_year > 0 ? Math.min(r.spent_ytd / r.budget_year, 1) : 0;
         const over = r.spent_ytd > r.budget_year + 0.5;
         return (
-          <li key={r.key} className="flex flex-col gap-1" data-testid="budget-yearly-row">
+          <li key={r.key} className="flex flex-col gap-1" data-testid="budget-occasional-row">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3">
               <span className="text-sm font-medium">
                 {r.title}
@@ -207,7 +209,8 @@ function Comparison({ rows, lastYear, year }: { rows: BudgetRow[]; lastYear: num
 function PartnerBudget({ partner, data }: { partner: BudgetPartner; data: BudgetOverviewResponse }) {
   const spend = (r: BudgetRow) => ["fixed", "saving", "common", "personal"].includes(r.group);
   const monthly = partner.rows.filter((r) => spend(r) && r.rhythm === "monthly");
-  const yearly = partner.rows.filter((r) => r.group === "pot" || (spend(r) && r.rhythm === "yearly"));
+  const pots = partner.rows.filter((r) => r.group === "pot");
+  const occasional = partner.rows.filter((r) => spend(r) && r.rhythm === "yearly");
   const unbudgeted = partner.rows.filter((r) => r.group === "unbudgeted");
   // Only categories that have a budget: spending with no budget is not
   // a planned cut, so it is listed separately below, never in the bars.
@@ -267,8 +270,41 @@ function PartnerBudget({ partner, data }: { partner: BudgetPartner; data: Budget
           {monthly.length ? <div className="overflow-x-auto"><MonthlyTable rows={monthly} lastYear={data.last_year} /></div> : <p className="text-sm text-muted-foreground">Nothing scheduled monthly.</p>}
         </div>
         <div className="flex min-w-0 flex-col gap-2">
-          <h3 className="font-semibold">Yearly pots and occasional costs</h3>
-          {yearly.length ? <YearlyList rows={yearly} year={data.year} /> : <p className="text-sm text-muted-foreground">No yearly pots or occasional costs.</p>}
+          <h3 className="font-semibold">Yearly pots</h3>
+          {pots.length ? (
+            <>
+              <PotGroupHeader
+                label={`${pots.length} ${pots.length === 1 ? "pot" : "pots"}`}
+                slot={partner.partner_slot}
+                annual={pots.reduce((sum, r) => sum + r.budget_year, 0)}
+                spent={pots.reduce((sum, r) => sum + r.spent_ytd, 0)}
+                note="lighter fill = already in the calendar"
+              />
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(12.5rem,1fr))] gap-3">
+                {pots.map((r) => (
+                  <PotCard
+                    key={r.key}
+                    name={r.title}
+                    annual={r.budget_year}
+                    spent={r.spent_ytd}
+                    planned={r.scheduled_year}
+                    kind={r.kind}
+                    slot={partner.partner_slot}
+                    leftSuffix={`left for ${data.year}`}
+                    testId="budget-yearly-row"
+                  />
+                ))}
+              </div>
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground">No yearly pots.</p>
+          )}
+          {occasional.length ? (
+            <>
+              <h3 className="mt-3 font-semibold">Occasional costs</h3>
+              <YearlyList rows={occasional} year={data.year} />
+            </>
+          ) : null}
         </div>
       </div>
 
