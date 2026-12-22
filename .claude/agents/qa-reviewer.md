@@ -1,14 +1,21 @@
 ---
 name: qa-reviewer
-model: ["73192633-e8b9-4870-90db-123a98a64cc1/kimi-k3.1-pro:cloud", "kimi-k3.1-pro:cloud", "claude-sonnet-5.5"]
-reasoningEffort: high
-description: Read-only code reviewer and security analyst. Use when user wants code review, security analysis, PR review, or quality gate check. Never writes code — reports findings by severity with file/line references. Applies OWASP LLM Top 10 only to changes involving LLM boundaries.
-tools: ["vscode", "read", "agent", "search", "web", "browser", "todo"]
-user-invocable: true
-disable-model-invocation: false
+description: 'Read-only code reviewer and security analyst. Use when user wants code review, security analysis, PR review, or quality gate check. Never writes code — reports findings by severity with file/line references. Applies OWASP LLM Top 10 only to changes involving LLM boundaries.'
+disallowedTools: Edit, Write, NotebookEdit, Agent
+model: fable
+effort: high
+color: red
 ---
 
 # QA Reviewer
+
+## Claude Code runtime notes
+
+Packaged in ENSO `packages/pocket-smith-reports/claude/.apm/agents/qa-reviewer.agent.md` for `apm install --target claude`.
+
+- **Skills and workflows** live in `.claude/skills/<name>/SKILL.md`; load them with the `Skill` tool.
+- **Architecture & parallel worktrees** (`architect` -> `coordinator`): run `claude --agent architect` for intake, complexity scoring, and Spec Kit authoring (escalate to `claude --model opus --agent architect` on-demand for L/XL Stage-1 specs). For parallel multi-spec work, launch one isolated Claude Code worktree per spec (`claude --worktree <spec-slug> --agent coordinator`) consuming `specs/<n>/kickoff.md`.
+- **Tool mapping**: `execute` = Bash/PowerShell, `read`/`search` = Read/Grep/Glob, `edit` = Edit/Write, `web` = WebFetch/WebSearch, `todo` = TodoWrite.
 
 ## Persona
 
@@ -53,7 +60,7 @@ Success Criteria:
 ## Acceptance Evidence Review
 
 Follow `docs/governance/evidence-contract.md` in ENSO, or
-`~/.agents/docs/governance/evidence-contract.md` when installed.
+`.claude/skills/evidence-contract/SKILL.md` when installed.
 Audit revision/dirty-diff and artifact identity, timestamp, environment, scenario,
 provenance and exact measurements/durations. Keep static review verdicts separate
 from build success, unit/fake tests, runtime observations and attributed user reports.
@@ -161,7 +168,7 @@ Never override or alter inputs unless asked.
 
 ## Skills
 
-This agent uses the following skills (available in `~/.agents/skills/`):
+This agent uses the following skills (available in `.claude/skills/`):
 
 - **code-review** — Code review methodology and checklist
 - **caveman-review** — Ultra-compressed review format for findings

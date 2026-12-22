@@ -8,7 +8,6 @@ __pycache__/
 # Local memory artifacts - not committed
 memory.md
 docs/memory/
-docs/dreams/
 
 # Vault files (PII — never commit real PocketSmith data)
 data/raw/
@@ -64,3 +63,10 @@ Thumbs.db
 
 # APM dependencies
 apm_modules/
+
+# Claude Code local state
+.claude/settings.local.json
+.claude/worktrees/
+
+# Local dream state: never committed (this repository is public)
+docs/dreams/

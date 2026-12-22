@@ -2,8 +2,11 @@ repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
     hooks:
+      # .claude/ is installed by APM and verified against apm.lock.yaml hashes: do not rewrite it.
       - id: trailing-whitespace
+        exclude: ^\.claude/
       - id: end-of-file-fixer
+        exclude: ^\.claude/
       - id: check-added-large-files
       - id: detect-private-key
   - repo: https://github.com/gitleaks/gitleaks

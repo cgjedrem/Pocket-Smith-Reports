@@ -1,42 +1,35 @@
 lockfile_version: '4'
 apm_version: 0.39.1
 manifest_targets:
-- copilot
+- claude
 dependencies:
 - repo_url: enso-dev-beep/enso-skills-and-scripts
   name: pocket-smith-reports-ai-kit
   host: github.com
-  resolved_commit: 5ef1896c4445ea6420987c557cc27ed23f684707
-  version: 2.0.0
+  resolved_commit: 800966c523c283acdd323fb8b6cc6eccc9916368
+  version: 3.0.0
   virtual_path: packages/pocket-smith-reports
   is_virtual: true
   package_type: apm_package
   deployed_files:
-  - .agents/skills/mega-recommendations
-  - .agents/skills/mega-recommendations/SKILL.md
-  - .github/agents/architect.agent.md
-  - .github/agents/backend-dev.agent.md
-  - .github/agents/code-explorer.agent.md
-  - .github/agents/coordinator.agent.md
-  - .github/agents/editor.agent.md
-  - .github/agents/frontend-dev.agent.md
-  - .github/agents/qa-reviewer.agent.md
-  - .github/agents/tasker.agent.md
+  - .claude/skills/dream
+  - .claude/skills/dream/SKILL.md
+  - .claude/skills/dream/dream-hook.sh
+  - .claude/skills/dream/session-start.sh
+  - .claude/skills/dream/should-dream.sh
+  - .claude/skills/mega-recommendations
+  - .claude/skills/mega-recommendations/SKILL.md
   deployed_file_hashes:
-    .agents/skills/mega-recommendations/SKILL.md: sha256:344980213a3bbdea9619720d8519d1a5ec0d32a0db080bfd0b52f423dece1fc7
-    .github/agents/architect.agent.md: sha256:10ae8d7404a8ec08665caa9d51262fbb8d7c5366294b2b26aef1dbd9a3c2f9dc
-    .github/agents/backend-dev.agent.md: sha256:212c7206c4de3d90e8992789e715e04e26aa423786c3f2b8432167ce65d11f4c
-    .github/agents/code-explorer.agent.md: sha256:c1b11e44fc96d80aff2d91fc6bb8080e1e906de8a8bf89883147ac184ecff484
-    .github/agents/coordinator.agent.md: sha256:c2354e9bd7d011b349e177c818c9940906b21b5b7bfd9912fbdc1bfd06f5b61c
-    .github/agents/editor.agent.md: sha256:e449213ff134f3f48812a394e70aed8879e37032533c84bd8f7b4b20d6a210e2
-    .github/agents/frontend-dev.agent.md: sha256:4e7ac2467d90ceea2498a6e7769a48daa24df8a78489341ac57306fe0c081193
-    .github/agents/qa-reviewer.agent.md: sha256:598e1ed256c6d5fb7ab789b52d95513ecfdd02853afc150ec687ade59f684a57
-    .github/agents/tasker.agent.md: sha256:f51103433d717c4737da09b0bb4bbf9c9e78ac79074f3d1a6367fa58214d5bab
-  content_hash: sha256:7940f4da4dd4c2983da12b369079f245a2aabcda453f718f5c47556f84be3044
+    .claude/skills/dream/SKILL.md: sha256:d8c28d2259ddd929cb4777b891303c8ad5e23b1af73907dca3102477dc4f09b3
+    .claude/skills/dream/dream-hook.sh: sha256:ce2bada4c656f17ea60b4320c1af0bf9d241852d541f058fe7cd2be79beac557
+    .claude/skills/dream/session-start.sh: sha256:1180276d76edce68549c7317dd38ed64c3fa7354f1aa19483bce9e295a9cf425
+    .claude/skills/dream/should-dream.sh: sha256:348bc06fcfc496f920c6326b1b28b05fc8ba6c2beee4576a3ab314e70aaf47cf
+    .claude/skills/mega-recommendations/SKILL.md: sha256:344980213a3bbdea9619720d8519d1a5ec0d32a0db080bfd0b52f423dece1fc7
+  content_hash: sha256:73cdfd44bac0eb5ae22ada648ee43b3a7995073938e2e2ba8493d662a8745988
 - repo_url: enso-dev-beep/enso-skills-and-scripts
   name: enso-fullstack-skills
   host: github.com
-  resolved_commit: 5ef1896c4445ea6420987c557cc27ed23f684707
+  resolved_commit: 800966c523c283acdd323fb8b6cc6eccc9916368
   version: 1.0.0
   virtual_path: packages/_fullstack-skills
   is_virtual: true
@@ -44,18 +37,49 @@ dependencies:
   resolved_by: enso-dev-beep/enso-skills-and-scripts
   package_type: apm_package
   deployed_files:
-  - .agents/skills/api-design
-  - .agents/skills/api-design/SKILL.md
-  - .agents/skills/fullstack-conventions
-  - .agents/skills/fullstack-conventions/SKILL.md
+  - .claude/skills/api-design
+  - .claude/skills/api-design/SKILL.md
+  - .claude/skills/fullstack-conventions
+  - .claude/skills/fullstack-conventions/SKILL.md
   deployed_file_hashes:
-    .agents/skills/api-design/SKILL.md: sha256:4002aa6f2b746a618f38834c38e7619ef7078bdebfae5965632aeafd8f926166
-    .agents/skills/fullstack-conventions/SKILL.md: sha256:8a728ed0e4430c5f02a549db48e64bfcae39595502a82fee2b7bafd95063688c
+    .claude/skills/api-design/SKILL.md: sha256:4002aa6f2b746a618f38834c38e7619ef7078bdebfae5965632aeafd8f926166
+    .claude/skills/fullstack-conventions/SKILL.md: sha256:8a728ed0e4430c5f02a549db48e64bfcae39595502a82fee2b7bafd95063688c
   content_hash: sha256:158ac905593c96d105bba3dd1d0ba7e8605776bbc8af8007d911f52f9d421c09
+- repo_url: enso-dev-beep/enso-skills-and-scripts
+  name: pocket-smith-reports-claude-agents
+  host: github.com
+  resolved_commit: 800966c523c283acdd323fb8b6cc6eccc9916368
+  version: 3.0.0
+  virtual_path: packages/pocket-smith-reports/claude
+  is_virtual: true
+  depth: 2
+  resolved_by: enso-dev-beep/enso-skills-and-scripts
+  package_type: apm_package
+  deployed_files:
+  - .claude/agents/architect.md
+  - .claude/agents/backend-dev.md
+  - .claude/agents/code-explorer.md
+  - .claude/agents/coordinator.md
+  - .claude/agents/editor.md
+  - .claude/agents/frontend-dev.md
+  - .claude/agents/qa-reviewer.md
+  - .claude/agents/tasker.md
+  deployed_file_hashes:
+    .claude/agents/architect.md: sha256:5bd088835f8d76d2d785312bb3efaada529b0233bd1aaaac5db66598b00eda86
+    .claude/agents/backend-dev.md: sha256:659bc3e93ef9882e1dea7a2b5fe928e8b7ce01cad69b6306d64f5743d08da80c
+    .claude/agents/code-explorer.md: sha256:9fe3a35b36549aca80ee663ae779259cc5cc09d6c5cfb25de7c13b4276c19eef
+    .claude/agents/coordinator.md: sha256:83d92d6b1a821dee272447cd76c0a0b8792b49e034e55ea64b204861eae84373
+    .claude/agents/editor.md: sha256:aae6429d8a9e80da304448ed59ed2ab25c22b12317ff991d85e6dbb7629c490b
+    .claude/agents/frontend-dev.md: sha256:455ffd1f7bb921f9c10652bc762d5fa84ca99c611c9d198f5d20bcfe50450628
+    .claude/agents/qa-reviewer.md: sha256:b5063180dc212c6b339317adf51e642e4461ce7614d0699de16dcdee672e435b
+    .claude/agents/tasker.md: sha256:4909d20751081af8f9a93eba2b8eccd493e8bf06737e793dc6a1ab7cd19a71fb
+  content_hash: sha256:636b48c66db9a8a4cbb6cbedf7ea2200f2f59490374c48bd3cd16852d211e8ac
+  package_targets:
+  - claude
 - repo_url: enso-dev-beep/enso-skills-and-scripts
   name: enso-core-skills
   host: github.com
-  resolved_commit: 5ef1896c4445ea6420987c557cc27ed23f684707
+  resolved_commit: 800966c523c283acdd323fb8b6cc6eccc9916368
   version: 1.0.0
   virtual_path: packages/_core-skills
   is_virtual: true
@@ -63,307 +87,372 @@ dependencies:
   resolved_by: enso-dev-beep/enso-skills-and-scripts
   package_type: apm_package
   deployed_files:
-  - .agents/skills/adr-writer
-  - .agents/skills/adr-writer/SKILL.md
-  - .agents/skills/adr-writer/references/adr-guide.md
-  - .agents/skills/agent-iteration-loop
-  - .agents/skills/agent-iteration-loop/SKILL.md
-  - .agents/skills/ai-kit-sync
-  - .agents/skills/ai-kit-sync/SKILL.md
-  - .agents/skills/ai-kit-sync/task0-gate-open-sync-prs/task.md
-  - .agents/skills/ai-kit-sync/task1-scan-projects-forward/task.md
-  - .agents/skills/ai-kit-sync/task2-plan-forward-changes/task.md
-  - .agents/skills/ai-kit-sync/task3-apply-forward-changes/task.md
-  - .agents/skills/ai-kit-sync/task4-sync-backward-projects/task.md
-  - .agents/skills/caveman
-  - .agents/skills/caveman-review
-  - .agents/skills/caveman-review/SKILL.md
-  - .agents/skills/caveman/SKILL.md
-  - .agents/skills/code-review
-  - .agents/skills/code-review/SKILL.md
-  - .agents/skills/content-rewrite
-  - .agents/skills/content-rewrite/SKILL.md
-  - .agents/skills/copilot-review-triage
-  - .agents/skills/copilot-review-triage/SKILL.md
-  - .agents/skills/cycle-planning
-  - .agents/skills/cycle-planning/SKILL.md
-  - .agents/skills/debugging
-  - .agents/skills/debugging/SKILL.md
-  - .agents/skills/design-first
-  - .agents/skills/design-first/SKILL.md
-  - .agents/skills/diagnosing-bugs
-  - .agents/skills/diagnosing-bugs/SKILL.md
-  - .agents/skills/diagnosing-bugs/agents/openai.yaml
-  - .agents/skills/diagnosing-bugs/scripts/hitl-loop.template.sh
-  - .agents/skills/dual-axis-review
-  - .agents/skills/dual-axis-review/SKILL.md
-  - .agents/skills/epic-review
-  - .agents/skills/epic-review/SKILL.md
-  - .agents/skills/evidence-contract
-  - .agents/skills/evidence-contract/SKILL.md
-  - .agents/skills/feature-development
-  - .agents/skills/feature-development/SKILL.md
-  - .agents/skills/feature-development/references/iteration-log-template.md
-  - .agents/skills/feature-development/scripts/iteration_log.py
-  - .agents/skills/git-workflow
-  - .agents/skills/git-workflow/SKILL.md
-  - .agents/skills/grill-me
-  - .agents/skills/grill-me/SKILL.md
-  - .agents/skills/implement
-  - .agents/skills/implement/SKILL.md
-  - .agents/skills/implement/agents/openai.yaml
-  - .agents/skills/inbox-processing
-  - .agents/skills/inbox-processing/SKILL.md
-  - .agents/skills/llm-security-checklist
-  - .agents/skills/llm-security-checklist/SKILL.md
-  - .agents/skills/manifest-maintenance
-  - .agents/skills/manifest-maintenance/SKILL.md
-  - .agents/skills/manifest-maintenance/references/manifest-sop.md
-  - .agents/skills/manifest-maintenance/references/manifest-template.md
-  - .agents/skills/manifest-maintenance/references/rewrite-guide.md
-  - .agents/skills/pr-preflight
-  - .agents/skills/pr-preflight/SKILL.md
-  - .agents/skills/screenshot-on-completion
-  - .agents/skills/screenshot-on-completion/SKILL.md
-  - .agents/skills/spec-to-implementation
-  - .agents/skills/spec-to-implementation/SKILL.md
-  - .agents/skills/speckit-agent-context-update
-  - .agents/skills/speckit-agent-context-update/SKILL.md
-  - .agents/skills/speckit-agent-team-setup
-  - .agents/skills/speckit-agent-team-setup/SKILL.md
-  - .agents/skills/speckit-analyze
-  - .agents/skills/speckit-analyze/SKILL.md
-  - .agents/skills/speckit-assess-decide
-  - .agents/skills/speckit-assess-decide/SKILL.md
-  - .agents/skills/speckit-assess-define
-  - .agents/skills/speckit-assess-define/SKILL.md
-  - .agents/skills/speckit-assess-intake
-  - .agents/skills/speckit-assess-intake/SKILL.md
-  - .agents/skills/speckit-assess-research
-  - .agents/skills/speckit-assess-research/SKILL.md
-  - .agents/skills/speckit-assess-shape
-  - .agents/skills/speckit-assess-shape/SKILL.md
-  - .agents/skills/speckit-brownfield-bootstrap
-  - .agents/skills/speckit-brownfield-bootstrap/SKILL.md
-  - .agents/skills/speckit-brownfield-migrate
-  - .agents/skills/speckit-brownfield-migrate/SKILL.md
-  - .agents/skills/speckit-brownfield-scan
-  - .agents/skills/speckit-brownfield-scan/SKILL.md
-  - .agents/skills/speckit-brownfield-validate
-  - .agents/skills/speckit-brownfield-validate/SKILL.md
-  - .agents/skills/speckit-bug-assess
-  - .agents/skills/speckit-bug-assess/SKILL.md
-  - .agents/skills/speckit-bug-fix
-  - .agents/skills/speckit-bug-fix/SKILL.md
-  - .agents/skills/speckit-bug-test
-  - .agents/skills/speckit-bug-test/SKILL.md
-  - .agents/skills/speckit-bugfix-patch
-  - .agents/skills/speckit-bugfix-patch/SKILL.md
-  - .agents/skills/speckit-bugfix-report
-  - .agents/skills/speckit-bugfix-report/SKILL.md
-  - .agents/skills/speckit-bugfix-switch
-  - .agents/skills/speckit-bugfix-switch/SKILL.md
-  - .agents/skills/speckit-bugfix-verify
-  - .agents/skills/speckit-bugfix-verify/SKILL.md
-  - .agents/skills/speckit-charter-add
-  - .agents/skills/speckit-charter-add/SKILL.md
-  - .agents/skills/speckit-charter-compose
-  - .agents/skills/speckit-charter-compose/SKILL.md
-  - .agents/skills/speckit-charter-config
-  - .agents/skills/speckit-charter-config/SKILL.md
-  - .agents/skills/speckit-charter-remove
-  - .agents/skills/speckit-charter-remove/SKILL.md
-  - .agents/skills/speckit-charter-restore
-  - .agents/skills/speckit-charter-restore/SKILL.md
-  - .agents/skills/speckit-checklist
-  - .agents/skills/speckit-checklist/SKILL.md
-  - .agents/skills/speckit-clarify
-  - .agents/skills/speckit-clarify/SKILL.md
-  - .agents/skills/speckit-conduct-run
-  - .agents/skills/speckit-conduct-run/SKILL.md
-  - .agents/skills/speckit-constitution
-  - .agents/skills/speckit-constitution/SKILL.md
-  - .agents/skills/speckit-converge
-  - .agents/skills/speckit-converge/SKILL.md
-  - .agents/skills/speckit-git-commit
-  - .agents/skills/speckit-git-commit/SKILL.md
-  - .agents/skills/speckit-git-feature
-  - .agents/skills/speckit-git-feature/SKILL.md
-  - .agents/skills/speckit-git-initialize
-  - .agents/skills/speckit-git-initialize/SKILL.md
-  - .agents/skills/speckit-git-remote
-  - .agents/skills/speckit-git-remote/SKILL.md
-  - .agents/skills/speckit-git-validate
-  - .agents/skills/speckit-git-validate/SKILL.md
-  - .agents/skills/speckit-implement
-  - .agents/skills/speckit-implement/SKILL.md
-  - .agents/skills/speckit-parallel-spawn
-  - .agents/skills/speckit-parallel-spawn/SKILL.md
-  - .agents/skills/speckit-plan
-  - .agents/skills/speckit-plan-review-gate-check
-  - .agents/skills/speckit-plan-review-gate-check/SKILL.md
-  - .agents/skills/speckit-plan/SKILL.md
-  - .agents/skills/speckit-red-team-gate
-  - .agents/skills/speckit-red-team-gate/SKILL.md
-  - .agents/skills/speckit-red-team-run
-  - .agents/skills/speckit-red-team-run/SKILL.md
-  - .agents/skills/speckit-specify
-  - .agents/skills/speckit-specify/SKILL.md
-  - .agents/skills/speckit-tasks
-  - .agents/skills/speckit-tasks/SKILL.md
-  - .agents/skills/speckit-taskstoissues
-  - .agents/skills/speckit-taskstoissues/SKILL.md
-  - .agents/skills/speckit-trace-build
-  - .agents/skills/speckit-trace-build/SKILL.md
-  - .agents/skills/speckit-trace-gaps
-  - .agents/skills/speckit-trace-gaps/SKILL.md
-  - .agents/skills/speckit-trace-orphans
-  - .agents/skills/speckit-trace-orphans/SKILL.md
-  - .agents/skills/speckit-trace-report
-  - .agents/skills/speckit-trace-report/SKILL.md
-  - .agents/skills/sunday-review
-  - .agents/skills/sunday-review/SKILL.md
-  - .agents/skills/switch-provider
-  - .agents/skills/switch-provider/SKILL.md
-  - .agents/skills/switch-provider/scripts/switch-model-profile.ps1
-  - .agents/skills/task-board-scan
-  - .agents/skills/task-board-scan/SKILL.md
-  - .agents/skills/task-creation
-  - .agents/skills/task-creation/SKILL.md
-  - .agents/skills/task-lifecycle
-  - .agents/skills/task-lifecycle/SKILL.md
-  - .agents/skills/task-processing
-  - .agents/skills/task-processing/SKILL.md
-  - .agents/skills/task-retro
-  - .agents/skills/task-retro/SKILL.md
-  - .agents/skills/tdd
-  - .agents/skills/tdd/SKILL.md
-  - .agents/skills/tdd/agents/openai.yaml
-  - .agents/skills/tdd/mocking.md
-  - .agents/skills/tdd/tests.md
-  - .agents/skills/testing-strategy
-  - .agents/skills/testing-strategy/SKILL.md
-  - .agents/skills/trello
-  - .agents/skills/trello/SKILL.md
-  - .agents/skills/trello/profiles/frivillighet.json
-  - .agents/skills/trello/scripts/trello.py
-  - .agents/skills/triage
-  - .agents/skills/triage/AGENT-BRIEF.md
-  - .agents/skills/triage/OUT-OF-SCOPE.md
-  - .agents/skills/triage/SKILL.md
-  - .agents/skills/triage/agents/openai.yaml
+  - .claude/skills/adr-writer
+  - .claude/skills/adr-writer/SKILL.md
+  - .claude/skills/adr-writer/references/adr-guide.md
+  - .claude/skills/agent-iteration-loop
+  - .claude/skills/agent-iteration-loop/SKILL.md
+  - .claude/skills/ai-kit-sync
+  - .claude/skills/ai-kit-sync/SKILL.md
+  - .claude/skills/ai-kit-sync/task0-gate-open-sync-prs/task.md
+  - .claude/skills/ai-kit-sync/task1-scan-projects-forward/task.md
+  - .claude/skills/ai-kit-sync/task2-plan-forward-changes/task.md
+  - .claude/skills/ai-kit-sync/task3-apply-forward-changes/task.md
+  - .claude/skills/ai-kit-sync/task4-sync-backward-projects/task.md
+  - .claude/skills/caveman
+  - .claude/skills/caveman-review
+  - .claude/skills/caveman-review/SKILL.md
+  - .claude/skills/caveman/SKILL.md
+  - .claude/skills/code-review
+  - .claude/skills/code-review/SKILL.md
+  - .claude/skills/content-rewrite
+  - .claude/skills/content-rewrite/SKILL.md
+  - .claude/skills/copilot-review-triage
+  - .claude/skills/copilot-review-triage/SKILL.md
+  - .claude/skills/cycle-planning
+  - .claude/skills/cycle-planning/SKILL.md
+  - .claude/skills/debugging
+  - .claude/skills/debugging/SKILL.md
+  - .claude/skills/design-first
+  - .claude/skills/design-first/SKILL.md
+  - .claude/skills/diagnosing-bugs
+  - .claude/skills/diagnosing-bugs/SKILL.md
+  - .claude/skills/diagnosing-bugs/agents/openai.yaml
+  - .claude/skills/diagnosing-bugs/scripts/hitl-loop.template.sh
+  - .claude/skills/dual-axis-review
+  - .claude/skills/dual-axis-review/SKILL.md
+  - .claude/skills/epic-review
+  - .claude/skills/epic-review/SKILL.md
+  - .claude/skills/evidence-contract
+  - .claude/skills/evidence-contract/SKILL.md
+  - .claude/skills/feature-development
+  - .claude/skills/feature-development/SKILL.md
+  - .claude/skills/feature-development/references/iteration-log-template.md
+  - .claude/skills/feature-development/scripts/iteration_log.py
+  - .claude/skills/git-workflow
+  - .claude/skills/git-workflow/SKILL.md
+  - .claude/skills/grill-me
+  - .claude/skills/grill-me/SKILL.md
+  - .claude/skills/implement
+  - .claude/skills/implement/SKILL.md
+  - .claude/skills/implement/agents/openai.yaml
+  - .claude/skills/inbox-processing
+  - .claude/skills/inbox-processing/SKILL.md
+  - .claude/skills/llm-security-checklist
+  - .claude/skills/llm-security-checklist/SKILL.md
+  - .claude/skills/manifest-maintenance
+  - .claude/skills/manifest-maintenance/SKILL.md
+  - .claude/skills/manifest-maintenance/references/manifest-sop.md
+  - .claude/skills/manifest-maintenance/references/manifest-template.md
+  - .claude/skills/manifest-maintenance/references/rewrite-guide.md
+  - .claude/skills/pr-preflight
+  - .claude/skills/pr-preflight/SKILL.md
+  - .claude/skills/screenshot-on-completion
+  - .claude/skills/screenshot-on-completion/SKILL.md
+  - .claude/skills/spec-to-implementation
+  - .claude/skills/spec-to-implementation/SKILL.md
+  - .claude/skills/speckit-agent-context-update
+  - .claude/skills/speckit-agent-context-update/SKILL.md
+  - .claude/skills/speckit-agent-team-setup
+  - .claude/skills/speckit-agent-team-setup/SKILL.md
+  - .claude/skills/speckit-analyze
+  - .claude/skills/speckit-analyze/SKILL.md
+  - .claude/skills/speckit-assess-decide
+  - .claude/skills/speckit-assess-decide/SKILL.md
+  - .claude/skills/speckit-assess-define
+  - .claude/skills/speckit-assess-define/SKILL.md
+  - .claude/skills/speckit-assess-intake
+  - .claude/skills/speckit-assess-intake/SKILL.md
+  - .claude/skills/speckit-assess-research
+  - .claude/skills/speckit-assess-research/SKILL.md
+  - .claude/skills/speckit-assess-shape
+  - .claude/skills/speckit-assess-shape/SKILL.md
+  - .claude/skills/speckit-brownfield-bootstrap
+  - .claude/skills/speckit-brownfield-bootstrap/SKILL.md
+  - .claude/skills/speckit-brownfield-migrate
+  - .claude/skills/speckit-brownfield-migrate/SKILL.md
+  - .claude/skills/speckit-brownfield-scan
+  - .claude/skills/speckit-brownfield-scan/SKILL.md
+  - .claude/skills/speckit-brownfield-validate
+  - .claude/skills/speckit-brownfield-validate/SKILL.md
+  - .claude/skills/speckit-bug-assess
+  - .claude/skills/speckit-bug-assess/SKILL.md
+  - .claude/skills/speckit-bug-fix
+  - .claude/skills/speckit-bug-fix/SKILL.md
+  - .claude/skills/speckit-bug-test
+  - .claude/skills/speckit-bug-test/SKILL.md
+  - .claude/skills/speckit-bugfix-patch
+  - .claude/skills/speckit-bugfix-patch/SKILL.md
+  - .claude/skills/speckit-bugfix-report
+  - .claude/skills/speckit-bugfix-report/SKILL.md
+  - .claude/skills/speckit-bugfix-switch
+  - .claude/skills/speckit-bugfix-switch/SKILL.md
+  - .claude/skills/speckit-bugfix-verify
+  - .claude/skills/speckit-bugfix-verify/SKILL.md
+  - .claude/skills/speckit-charter-add
+  - .claude/skills/speckit-charter-add/SKILL.md
+  - .claude/skills/speckit-charter-compose
+  - .claude/skills/speckit-charter-compose/SKILL.md
+  - .claude/skills/speckit-charter-config
+  - .claude/skills/speckit-charter-config/SKILL.md
+  - .claude/skills/speckit-charter-remove
+  - .claude/skills/speckit-charter-remove/SKILL.md
+  - .claude/skills/speckit-charter-restore
+  - .claude/skills/speckit-charter-restore/SKILL.md
+  - .claude/skills/speckit-checklist
+  - .claude/skills/speckit-checklist/SKILL.md
+  - .claude/skills/speckit-clarify
+  - .claude/skills/speckit-clarify/SKILL.md
+  - .claude/skills/speckit-conduct-run
+  - .claude/skills/speckit-conduct-run/SKILL.md
+  - .claude/skills/speckit-constitution
+  - .claude/skills/speckit-constitution/SKILL.md
+  - .claude/skills/speckit-converge
+  - .claude/skills/speckit-converge/SKILL.md
+  - .claude/skills/speckit-git-commit
+  - .claude/skills/speckit-git-commit/SKILL.md
+  - .claude/skills/speckit-git-feature
+  - .claude/skills/speckit-git-feature/SKILL.md
+  - .claude/skills/speckit-git-initialize
+  - .claude/skills/speckit-git-initialize/SKILL.md
+  - .claude/skills/speckit-git-remote
+  - .claude/skills/speckit-git-remote/SKILL.md
+  - .claude/skills/speckit-git-validate
+  - .claude/skills/speckit-git-validate/SKILL.md
+  - .claude/skills/speckit-implement
+  - .claude/skills/speckit-implement/SKILL.md
+  - .claude/skills/speckit-parallel-spawn
+  - .claude/skills/speckit-parallel-spawn/SKILL.md
+  - .claude/skills/speckit-plan
+  - .claude/skills/speckit-plan-review-gate-check
+  - .claude/skills/speckit-plan-review-gate-check/SKILL.md
+  - .claude/skills/speckit-plan/SKILL.md
+  - .claude/skills/speckit-red-team-gate
+  - .claude/skills/speckit-red-team-gate/SKILL.md
+  - .claude/skills/speckit-red-team-run
+  - .claude/skills/speckit-red-team-run/SKILL.md
+  - .claude/skills/speckit-specify
+  - .claude/skills/speckit-specify/SKILL.md
+  - .claude/skills/speckit-tasks
+  - .claude/skills/speckit-tasks/SKILL.md
+  - .claude/skills/speckit-taskstoissues
+  - .claude/skills/speckit-taskstoissues/SKILL.md
+  - .claude/skills/speckit-trace-build
+  - .claude/skills/speckit-trace-build/SKILL.md
+  - .claude/skills/speckit-trace-gaps
+  - .claude/skills/speckit-trace-gaps/SKILL.md
+  - .claude/skills/speckit-trace-orphans
+  - .claude/skills/speckit-trace-orphans/SKILL.md
+  - .claude/skills/speckit-trace-report
+  - .claude/skills/speckit-trace-report/SKILL.md
+  - .claude/skills/sunday-review
+  - .claude/skills/sunday-review/SKILL.md
+  - .claude/skills/switch-provider
+  - .claude/skills/switch-provider/SKILL.md
+  - .claude/skills/switch-provider/scripts/switch-model-profile.ps1
+  - .claude/skills/task-board-scan
+  - .claude/skills/task-board-scan/SKILL.md
+  - .claude/skills/task-creation
+  - .claude/skills/task-creation/SKILL.md
+  - .claude/skills/task-lifecycle
+  - .claude/skills/task-lifecycle/SKILL.md
+  - .claude/skills/task-processing
+  - .claude/skills/task-processing/SKILL.md
+  - .claude/skills/task-retro
+  - .claude/skills/task-retro/SKILL.md
+  - .claude/skills/tdd
+  - .claude/skills/tdd/SKILL.md
+  - .claude/skills/tdd/agents/openai.yaml
+  - .claude/skills/tdd/mocking.md
+  - .claude/skills/tdd/tests.md
+  - .claude/skills/testing-strategy
+  - .claude/skills/testing-strategy/SKILL.md
+  - .claude/skills/triage
+  - .claude/skills/triage/AGENT-BRIEF.md
+  - .claude/skills/triage/OUT-OF-SCOPE.md
+  - .claude/skills/triage/SKILL.md
+  - .claude/skills/triage/agents/openai.yaml
   deployed_file_hashes:
-    .agents/skills/adr-writer/SKILL.md: sha256:2fa73e304cf8c79350951f1eb03a326faad22a0b8d78033087f3046b63252723
-    .agents/skills/adr-writer/references/adr-guide.md: sha256:268075bec9aaf9a6c9f2ff8fa29db64ebdbdc25efa8ecd8899eaaa0bc66cc58f
-    .agents/skills/agent-iteration-loop/SKILL.md: sha256:ee5c8e94c2ed527cb9be4dbd2adf5b60720642d8026c7eace8fc8109ab9c30c1
-    .agents/skills/ai-kit-sync/SKILL.md: sha256:47bac968cd7bd76ca8b6cd0612c26a6eb04c27a9e36ba93c009d8cd78dae3abc
-    .agents/skills/ai-kit-sync/task0-gate-open-sync-prs/task.md: sha256:a18fae26be5cba8d9b7a9fc7ff3378e593167eaa55b802656838a4bea619a0fe
-    .agents/skills/ai-kit-sync/task1-scan-projects-forward/task.md: sha256:03c1a010aec1b6d5209ff42558ffb4c6d1a80da184c97960174672bea387b262
-    .agents/skills/ai-kit-sync/task2-plan-forward-changes/task.md: sha256:aca1c3dc2ef02aa7264c943b87778781cb8d96bc7211d740ea00e6253b8bdb1e
-    .agents/skills/ai-kit-sync/task3-apply-forward-changes/task.md: sha256:6cf3bc57a2cc1e25af8cdb52ad05920cb8f35ea1406e8d039c982403b09a8075
-    .agents/skills/ai-kit-sync/task4-sync-backward-projects/task.md: sha256:3a99f039b5d16ee61068a917b5157b246d21b0974dc8c508532d53e9f1e90319
-    .agents/skills/caveman-review/SKILL.md: sha256:a7e705e766ae816ce7a4e83ba34132cbd778f7632e420ed06c3afca3166bc043
-    .agents/skills/caveman/SKILL.md: sha256:d3b553d15b843a2464486d6a403ebf9534b29e6ed657e41e1d63b5b23b0ca1fc
-    .agents/skills/code-review/SKILL.md: sha256:74d9a7c24a82ceeb7d8f42b642087e11771bd3c59732a56c033a5120d2797a4f
-    .agents/skills/content-rewrite/SKILL.md: sha256:8bb3630229dd645587765901b21f9a61b28c8d49b8c1a0dc59826c9a975d75f5
-    .agents/skills/copilot-review-triage/SKILL.md: sha256:f90f773e62fb98926c4c97a005198a59548e876e2e6f0ac1b4243377f3e72343
-    .agents/skills/cycle-planning/SKILL.md: sha256:b500b1c81b781c3d7ad84a030fca885da6efaaad6a81cd530cee3fd2dfe562c8
-    .agents/skills/debugging/SKILL.md: sha256:7bbc28ce68cfe8eeafbb24c5e7d1d4f73ed0581d6fec94c759d510690b8bda7b
-    .agents/skills/design-first/SKILL.md: sha256:3a5aa5e1601bc3e9261c1e09fe9c100fa47c963f35f26b718fe6a9678c713baf
-    .agents/skills/diagnosing-bugs/SKILL.md: sha256:7a0779480f323a66d109404646bcc1a14bf0232b45b3e3ea93b652a035718acb
-    .agents/skills/diagnosing-bugs/agents/openai.yaml: sha256:3e430dbe4334a87597488c060cb3dc3786bb00c9182877d6f5ec41f62490e90b
-    .agents/skills/diagnosing-bugs/scripts/hitl-loop.template.sh: sha256:b2932630950e5210075bcd6f850e5accf30c101c5367b29eac3a29b4dd8084c8
-    .agents/skills/dual-axis-review/SKILL.md: sha256:91eda772826d907c33120d2f7dfc27e2553f5ed330e119e90ef2011033761f05
-    .agents/skills/epic-review/SKILL.md: sha256:59906f4e32a4545cc11844c5425d83606a79792495a9c8ca8b21a6a93914c01a
-    .agents/skills/evidence-contract/SKILL.md: sha256:415faa92d72367a8c12b158b6d882f3940cd7112e897f5c0886dee98002c04ba
-    .agents/skills/feature-development/SKILL.md: sha256:79d772b7444634cd6b5ef10eced0f65242990df61f663ab34e6411c9f8b5182c
-    .agents/skills/feature-development/references/iteration-log-template.md: sha256:bafdf259aa8772b87a4e8af08d049642d51d94cf806e8cdda4295067ff4a656a
-    .agents/skills/feature-development/scripts/iteration_log.py: sha256:a54b4235a07ced4c38a619acd2033c9011227c2ceb489ae777a6cae43e31d40d
-    .agents/skills/git-workflow/SKILL.md: sha256:d20cb0342f828393c61cde1852d987647721c787261a1634a8ccce65e812f2a9
-    .agents/skills/grill-me/SKILL.md: sha256:937c805bd4f7d7bb97e66aaa11e562cc0ac98c3fc90b26b6b43fdec299b289c4
-    .agents/skills/implement/SKILL.md: sha256:6d3fd9e83b8f36e5213854779db49b256a457a7ebb4a503e53fa7dcff696adc3
-    .agents/skills/implement/agents/openai.yaml: sha256:8970a8596ade0c28ab427f41a4ea242d6bdf6186c59ebf55e1238dbecaab79dc
-    .agents/skills/inbox-processing/SKILL.md: sha256:d352b8c9e61e79b219a8fcc68dd75d5482f5649663f426ba98cd6d83890f778e
-    .agents/skills/llm-security-checklist/SKILL.md: sha256:4dafca156f4ec8a09f8629ab90137cc33adeb592f205c97ea193876092d83ac2
-    .agents/skills/manifest-maintenance/SKILL.md: sha256:b5d5905262fe59fadc0d0993c7ec505cdd96862bfc3c1ba4f8a988d8872ce8a2
-    .agents/skills/manifest-maintenance/references/manifest-sop.md: sha256:e27ea64a103b8cf5d8f6ac6e918ab734324616045d7d09124befcf83b3fa61bd
-    .agents/skills/manifest-maintenance/references/manifest-template.md: sha256:604059f59402eb07874c7d1bf41b7b585d890259c0dbc75a5eed1fb0424d7e45
-    .agents/skills/manifest-maintenance/references/rewrite-guide.md: sha256:4e8e8f0cb23ef7a26af9d2e078071a5a3b2de22dd5a6f18f9cef3addb7de4928
-    .agents/skills/pr-preflight/SKILL.md: sha256:a37b9d4633b1c03baab005475f4eb7fe155eb40a79a3f39506183bc8846a0729
-    .agents/skills/screenshot-on-completion/SKILL.md: sha256:63ded9588e47591b540c05f2396c91bde70adecc106c165837a7502304ca7171
-    .agents/skills/spec-to-implementation/SKILL.md: sha256:e0a2e24d5967a7fd59591817e47225b319fb078130951100ff1530f4e4d25aa9
-    .agents/skills/speckit-agent-context-update/SKILL.md: sha256:a5e9681a15dbdb66b79568d325e1275b8ea04bb643f7d78c5e06f19f1904c4f2
-    .agents/skills/speckit-agent-team-setup/SKILL.md: sha256:bd4b60403460b425b7a1baba12d33b4638e8e1fa050e188f553cf0d542884cb5
-    .agents/skills/speckit-analyze/SKILL.md: sha256:fc5b8130e1f13d622f5759e889f26d8534a5a226e41880eeb8d3104e332a2b79
-    .agents/skills/speckit-assess-decide/SKILL.md: sha256:11b457ae80c5e0ce252ab5503722b12b05f77ac901f4c7e16007847f67f13fe5
-    .agents/skills/speckit-assess-define/SKILL.md: sha256:f4032e2a64191949858fa186b0873085d8c6913482faf37d835ed7b28f937924
-    .agents/skills/speckit-assess-intake/SKILL.md: sha256:ae0f8a9163878b1cebfab62260fd004f961bdf6ba81ed1bcfc9c09ca9e62c7cc
-    .agents/skills/speckit-assess-research/SKILL.md: sha256:0adf41f12e036ae7b44428fd97de65f2fb98506c762944847ca286a224022907
-    .agents/skills/speckit-assess-shape/SKILL.md: sha256:79fa3fe08abfb01742f9642281f803c6ff47235e6b7cc583fd8caf289f20c9a9
-    .agents/skills/speckit-brownfield-bootstrap/SKILL.md: sha256:474afda4e2d2359021b79080ddf52564eab8f0305ea98b4833b2e088c0bc39c2
-    .agents/skills/speckit-brownfield-migrate/SKILL.md: sha256:a35a0220e80d6cd54ea2278aa1031d908007a0ad0ed68b6ba8537e03c773970b
-    .agents/skills/speckit-brownfield-scan/SKILL.md: sha256:38dc4c53f48f56638cc2f16a8a87742d661274a3c49ca28c2150f7dcc65ef8fe
-    .agents/skills/speckit-brownfield-validate/SKILL.md: sha256:21066ba916e739266bfd118292d577ea738ecb63b26999745b0ae823df261a6b
-    .agents/skills/speckit-bug-assess/SKILL.md: sha256:0a4776ea03896ba41802ee05b056e412cb414cef1f255ba552e29210412a9fd0
-    .agents/skills/speckit-bug-fix/SKILL.md: sha256:0904c18e577ee76e3df83c389cb723eda2339884de21538317638be1df7ecaff
-    .agents/skills/speckit-bug-test/SKILL.md: sha256:eb2fe7348ffcc42f520c3dca65454811f8d165ed4d2da8d61099db52052f2800
-    .agents/skills/speckit-bugfix-patch/SKILL.md: sha256:5d96510d2ecf2ebe1e5f8738b056d52b2d8a4aec8a39cb0dacab4d6b6cb4ebf0
-    .agents/skills/speckit-bugfix-report/SKILL.md: sha256:8ae59ebeec79b4123586f3c3b6c9e9800ac6ce1de4aa0a04fab58bf2cce6fa01
-    .agents/skills/speckit-bugfix-switch/SKILL.md: sha256:b09b38dabd1f89422cd01c08dd12b2564bca4607accee576139e2d1bc01efb16
-    .agents/skills/speckit-bugfix-verify/SKILL.md: sha256:e420f4c72da78b45213ed6e9681e156f2bdc3ac83e76384e45bee425c977c945
-    .agents/skills/speckit-charter-add/SKILL.md: sha256:2cb6af50c3b994dea05f6849d2dc5ebe1bec4b296be739d746d2e3bd56e787cc
-    .agents/skills/speckit-charter-compose/SKILL.md: sha256:f2d01e3a07dec9444802e49d20108aca41bf5c663fb51a4d4978773e8bb406d5
-    .agents/skills/speckit-charter-config/SKILL.md: sha256:c9d0e0d2ea67be463c8b9a41a50c08aa4cf02050841be5f4a61deb7da94cf165
-    .agents/skills/speckit-charter-remove/SKILL.md: sha256:097e24ba4046dbd2b73846813075f6a2376de4191095c8134a0e2b0ddcc267e5
-    .agents/skills/speckit-charter-restore/SKILL.md: sha256:7f57b8fbb883b2cbb92f87cd447417e9eac2e9de3786f3b7ab45be997c78fca5
-    .agents/skills/speckit-checklist/SKILL.md: sha256:6d820fe4e93773a703714100cdcd5c9bda5ff37807400cdadd052ba9cb3808c0
-    .agents/skills/speckit-clarify/SKILL.md: sha256:062cc3e3294a72f3415de7f767af8a299bfdf3077517963d9266e6bdb30c2bd6
-    .agents/skills/speckit-conduct-run/SKILL.md: sha256:81a9e844b405e65ded2d6bbdb2fd89a1ec1d6aa850594c2fad43a7aa671681f8
-    .agents/skills/speckit-constitution/SKILL.md: sha256:116c2ded68cccd1bfedb31caf7628f1d16e7b979b9c6c54b39e6645773f04ca4
-    .agents/skills/speckit-converge/SKILL.md: sha256:004d3e7d7c2cccfb2130e0e49e23d61df3735045b51b193c83f010171cb09f96
-    .agents/skills/speckit-git-commit/SKILL.md: sha256:4e340db49934da676d17cc8ffd44b81ea9f045f862f29c59966ad05e6bdae05a
-    .agents/skills/speckit-git-feature/SKILL.md: sha256:84025f8388ee586ebe1ba1374b534d9baa7d8771d7ded6ff73ba363003c3ba4c
-    .agents/skills/speckit-git-initialize/SKILL.md: sha256:79ad01501c145005aa3305b729ac9e16882abeee0e7ecf9653dc816ffb7248d8
-    .agents/skills/speckit-git-remote/SKILL.md: sha256:b7a9106fffa104718e95ff4a5fcf90aa4439001b1f233a3c5ea9ce6d64fa527f
-    .agents/skills/speckit-git-validate/SKILL.md: sha256:3aabdd2dd18c120235c5c52ec5f3c90d09e317c6307c0faae8ef381a3487d045
-    .agents/skills/speckit-implement/SKILL.md: sha256:28b5c7d15975e4a940b81d26d620a1bd982e9a6fcb4ada2770c9047c5d92173b
-    .agents/skills/speckit-parallel-spawn/SKILL.md: sha256:fc40d3c79682daf44193a6820aa3068cf0237e5516342b211043684934ada0fc
-    .agents/skills/speckit-plan-review-gate-check/SKILL.md: sha256:75b572459b062408a344c5e93f0a317e9442ee42572ae1ad0906f815665c7061
-    .agents/skills/speckit-plan/SKILL.md: sha256:bcf0cb60fa6641e1a0e3705effc9000bf2e89d8baeb41d8b227ca3894c0428c1
-    .agents/skills/speckit-red-team-gate/SKILL.md: sha256:3a683788b4c485a9b2bf9f995930b64237ff4dc199c4076bf8efe39af1ffed96
-    .agents/skills/speckit-red-team-run/SKILL.md: sha256:cdad6ab3724436fe33cb0c26cdea1006a715e3800bafba6a26c10df6af69ba25
-    .agents/skills/speckit-specify/SKILL.md: sha256:7db3f8e658918398199fc764284e9d4f012b2fdd19fd7bf24efbeef0a5da1415
-    .agents/skills/speckit-tasks/SKILL.md: sha256:a6d50950ef25bff9e157751f368bf5da46b4ed5d73d49981bc987cb67a07a029
-    .agents/skills/speckit-taskstoissues/SKILL.md: sha256:b311b52c6168803ad62119fe2a2e8bee593926cf1e0002340c7f8e5ee585d113
-    .agents/skills/speckit-trace-build/SKILL.md: sha256:be5a69ddadb3acec618e2a2e3dcef333ca9e724d9d804b621951df2f23ab0d17
-    .agents/skills/speckit-trace-gaps/SKILL.md: sha256:42dd012dd6017c226f48124d9fd39f25e91f3ffe2b3c982424bc37b38577371c
-    .agents/skills/speckit-trace-orphans/SKILL.md: sha256:515b6eee4dad92a128404be5f35285d62e1083fff01187b9f703f8b3e478d710
-    .agents/skills/speckit-trace-report/SKILL.md: sha256:54335f2206f58d06e5753e2fb56d01959778335765e614b30d9478686760aa85
-    .agents/skills/sunday-review/SKILL.md: sha256:150fa1b0e34b4f5fea9df40a8166361e2c59dae6467dd7c7435ea887459eeb05
-    .agents/skills/switch-provider/SKILL.md: sha256:d26bbc02e9a28612d3302c5ad8eaa7a886fae142076f42fd6fc9804167565979
-    .agents/skills/switch-provider/scripts/switch-model-profile.ps1: sha256:c53095ef09553c22ef0108054d5d1bb3c738a468671fe8e17b6ac86221b851d5
-    .agents/skills/task-board-scan/SKILL.md: sha256:5dbe5c636ba825726bedcdc968f750f11111a7193604a8272a3a9a432ddf9888
-    .agents/skills/task-creation/SKILL.md: sha256:f6a72ccaa3b4efbe8490502ebe4d3e37faada9632692bbd23954d94fe0098266
-    .agents/skills/task-lifecycle/SKILL.md: sha256:3ed91aa72380f2015b5f3d7a7109354b7bac0e7535f10b59c1dfa989aeefbbd6
-    .agents/skills/task-processing/SKILL.md: sha256:5c9ef9eb1f143f8f59b223c90448ac0de6c595055b1053c1f6c918bd8cfbaaba
-    .agents/skills/task-retro/SKILL.md: sha256:9f21466b156fae51a957d05442d5e7475c3a8695f6c3170ecf1eea2296533733
-    .agents/skills/tdd/SKILL.md: sha256:5363bb2775679fe9311fbb67947f95359169c6e7f1fac77c0f25e190bca6cf2f
-    .agents/skills/tdd/agents/openai.yaml: sha256:ea6f01cf1b8c06a4b0f5b649d74b1b8ce8685e72af1b38d70d877693e092af0b
-    .agents/skills/tdd/mocking.md: sha256:3ceb807fdf4a47d6a93d4d9a891e5ba6d362a6247bd08adc451feebfc17361ef
-    .agents/skills/tdd/tests.md: sha256:859f9e592c188fda4fc7277dd180e4ce9c7a2e13f6efe1f6f29eccc9d28c106a
-    .agents/skills/testing-strategy/SKILL.md: sha256:46dd43f4846b20985b42d183644cec65a2fa0410ef72bad1456267dc701356f9
-    .agents/skills/trello/SKILL.md: sha256:b801f06d690baf532ffb2070f2876f0303f14c17862438555a5f8f51571337e4
-    .agents/skills/trello/profiles/frivillighet.json: sha256:9098370062cec0a850e5e90751d25dbddd1124af8826a65dd8132aa6cf8ab635
-    .agents/skills/trello/scripts/trello.py: sha256:c3f02e3c78fc0a95d20548e03d9c22390e2c8fa9ec94af9aa6975f2d5e81bba4
-    .agents/skills/triage/AGENT-BRIEF.md: sha256:5b78d347cc53f6bcf7b875106005ccf5315055fa4cf75eb28d41e96ee426d27b
-    .agents/skills/triage/OUT-OF-SCOPE.md: sha256:2526f998fd7ca5e956d3f6f234bcc2431a5971ee769f1148ddc60b92f04d5914
-    .agents/skills/triage/SKILL.md: sha256:d45827c299c021f77b0f146fefa3ee679b13f99e9a2ffdf48e8de2347adeefe1
-    .agents/skills/triage/agents/openai.yaml: sha256:2e683717720cf456d165d0bb1a68bb600d0b6a8ccb61841c172e50d26f95351c
-  content_hash: sha256:736ff74e5ab7a14e4f84265efc9de7c8d14a0ade55f1141a936414a8ff2742d3
+    .claude/skills/adr-writer/SKILL.md: sha256:2fa73e304cf8c79350951f1eb03a326faad22a0b8d78033087f3046b63252723
+    .claude/skills/adr-writer/references/adr-guide.md: sha256:268075bec9aaf9a6c9f2ff8fa29db64ebdbdc25efa8ecd8899eaaa0bc66cc58f
+    .claude/skills/agent-iteration-loop/SKILL.md: sha256:ee5c8e94c2ed527cb9be4dbd2adf5b60720642d8026c7eace8fc8109ab9c30c1
+    .claude/skills/ai-kit-sync/SKILL.md: sha256:a153b856368b4302837c043c94810d9bfc1435b0d39812bc06cd401ca119e8ef
+    .claude/skills/ai-kit-sync/task0-gate-open-sync-prs/task.md: sha256:a18fae26be5cba8d9b7a9fc7ff3378e593167eaa55b802656838a4bea619a0fe
+    .claude/skills/ai-kit-sync/task1-scan-projects-forward/task.md: sha256:1e565d425bc89428710c83f23927f8919f65a34e3f52d4f1d9f2bdd23a47357f
+    .claude/skills/ai-kit-sync/task2-plan-forward-changes/task.md: sha256:f704ea3710789e1da84ffe62b852695d5ff978962dbb6f3702b0bb953d0a7e05
+    .claude/skills/ai-kit-sync/task3-apply-forward-changes/task.md: sha256:ef9bf9a0739e917b2e31fc08cd05c55009e726c5b1108bd3f8d20d2fdca02b41
+    .claude/skills/ai-kit-sync/task4-sync-backward-projects/task.md: sha256:ca342cd8e71c89c932173f5e93849eb08e00d4fa537d9bdf2f1e7206677de61d
+    .claude/skills/caveman-review/SKILL.md: sha256:a7e705e766ae816ce7a4e83ba34132cbd778f7632e420ed06c3afca3166bc043
+    .claude/skills/caveman/SKILL.md: sha256:d3b553d15b843a2464486d6a403ebf9534b29e6ed657e41e1d63b5b23b0ca1fc
+    .claude/skills/code-review/SKILL.md: sha256:74d9a7c24a82ceeb7d8f42b642087e11771bd3c59732a56c033a5120d2797a4f
+    .claude/skills/content-rewrite/SKILL.md: sha256:8bb3630229dd645587765901b21f9a61b28c8d49b8c1a0dc59826c9a975d75f5
+    .claude/skills/copilot-review-triage/SKILL.md: sha256:f90f773e62fb98926c4c97a005198a59548e876e2e6f0ac1b4243377f3e72343
+    .claude/skills/cycle-planning/SKILL.md: sha256:b500b1c81b781c3d7ad84a030fca885da6efaaad6a81cd530cee3fd2dfe562c8
+    .claude/skills/debugging/SKILL.md: sha256:7bbc28ce68cfe8eeafbb24c5e7d1d4f73ed0581d6fec94c759d510690b8bda7b
+    .claude/skills/design-first/SKILL.md: sha256:3a5aa5e1601bc3e9261c1e09fe9c100fa47c963f35f26b718fe6a9678c713baf
+    .claude/skills/diagnosing-bugs/SKILL.md: sha256:7a0779480f323a66d109404646bcc1a14bf0232b45b3e3ea93b652a035718acb
+    .claude/skills/diagnosing-bugs/agents/openai.yaml: sha256:3e430dbe4334a87597488c060cb3dc3786bb00c9182877d6f5ec41f62490e90b
+    .claude/skills/diagnosing-bugs/scripts/hitl-loop.template.sh: sha256:b2932630950e5210075bcd6f850e5accf30c101c5367b29eac3a29b4dd8084c8
+    .claude/skills/dual-axis-review/SKILL.md: sha256:91eda772826d907c33120d2f7dfc27e2553f5ed330e119e90ef2011033761f05
+    .claude/skills/epic-review/SKILL.md: sha256:59906f4e32a4545cc11844c5425d83606a79792495a9c8ca8b21a6a93914c01a
+    .claude/skills/evidence-contract/SKILL.md: sha256:415faa92d72367a8c12b158b6d882f3940cd7112e897f5c0886dee98002c04ba
+    .claude/skills/feature-development/SKILL.md: sha256:b66a3e40d8acb641ba3a256cf8050647ab0dc1dad6012433538b1e45a9feb2ed
+    .claude/skills/feature-development/references/iteration-log-template.md: sha256:bafdf259aa8772b87a4e8af08d049642d51d94cf806e8cdda4295067ff4a656a
+    .claude/skills/feature-development/scripts/iteration_log.py: sha256:a54b4235a07ced4c38a619acd2033c9011227c2ceb489ae777a6cae43e31d40d
+    .claude/skills/git-workflow/SKILL.md: sha256:d20cb0342f828393c61cde1852d987647721c787261a1634a8ccce65e812f2a9
+    .claude/skills/grill-me/SKILL.md: sha256:937c805bd4f7d7bb97e66aaa11e562cc0ac98c3fc90b26b6b43fdec299b289c4
+    .claude/skills/implement/SKILL.md: sha256:6d3fd9e83b8f36e5213854779db49b256a457a7ebb4a503e53fa7dcff696adc3
+    .claude/skills/implement/agents/openai.yaml: sha256:8970a8596ade0c28ab427f41a4ea242d6bdf6186c59ebf55e1238dbecaab79dc
+    .claude/skills/inbox-processing/SKILL.md: sha256:d352b8c9e61e79b219a8fcc68dd75d5482f5649663f426ba98cd6d83890f778e
+    .claude/skills/llm-security-checklist/SKILL.md: sha256:4dafca156f4ec8a09f8629ab90137cc33adeb592f205c97ea193876092d83ac2
+    .claude/skills/manifest-maintenance/SKILL.md: sha256:b5d5905262fe59fadc0d0993c7ec505cdd96862bfc3c1ba4f8a988d8872ce8a2
+    .claude/skills/manifest-maintenance/references/manifest-sop.md: sha256:e27ea64a103b8cf5d8f6ac6e918ab734324616045d7d09124befcf83b3fa61bd
+    .claude/skills/manifest-maintenance/references/manifest-template.md: sha256:604059f59402eb07874c7d1bf41b7b585d890259c0dbc75a5eed1fb0424d7e45
+    .claude/skills/manifest-maintenance/references/rewrite-guide.md: sha256:4e8e8f0cb23ef7a26af9d2e078071a5a3b2de22dd5a6f18f9cef3addb7de4928
+    .claude/skills/pr-preflight/SKILL.md: sha256:a37b9d4633b1c03baab005475f4eb7fe155eb40a79a3f39506183bc8846a0729
+    .claude/skills/screenshot-on-completion/SKILL.md: sha256:63ded9588e47591b540c05f2396c91bde70adecc106c165837a7502304ca7171
+    .claude/skills/spec-to-implementation/SKILL.md: sha256:e0a2e24d5967a7fd59591817e47225b319fb078130951100ff1530f4e4d25aa9
+    .claude/skills/speckit-agent-context-update/SKILL.md: sha256:a5e9681a15dbdb66b79568d325e1275b8ea04bb643f7d78c5e06f19f1904c4f2
+    .claude/skills/speckit-agent-team-setup/SKILL.md: sha256:bd4b60403460b425b7a1baba12d33b4638e8e1fa050e188f553cf0d542884cb5
+    .claude/skills/speckit-analyze/SKILL.md: sha256:fc5b8130e1f13d622f5759e889f26d8534a5a226e41880eeb8d3104e332a2b79
+    .claude/skills/speckit-assess-decide/SKILL.md: sha256:11b457ae80c5e0ce252ab5503722b12b05f77ac901f4c7e16007847f67f13fe5
+    .claude/skills/speckit-assess-define/SKILL.md: sha256:f4032e2a64191949858fa186b0873085d8c6913482faf37d835ed7b28f937924
+    .claude/skills/speckit-assess-intake/SKILL.md: sha256:ae0f8a9163878b1cebfab62260fd004f961bdf6ba81ed1bcfc9c09ca9e62c7cc
+    .claude/skills/speckit-assess-research/SKILL.md: sha256:0adf41f12e036ae7b44428fd97de65f2fb98506c762944847ca286a224022907
+    .claude/skills/speckit-assess-shape/SKILL.md: sha256:79fa3fe08abfb01742f9642281f803c6ff47235e6b7cc583fd8caf289f20c9a9
+    .claude/skills/speckit-brownfield-bootstrap/SKILL.md: sha256:474afda4e2d2359021b79080ddf52564eab8f0305ea98b4833b2e088c0bc39c2
+    .claude/skills/speckit-brownfield-migrate/SKILL.md: sha256:a35a0220e80d6cd54ea2278aa1031d908007a0ad0ed68b6ba8537e03c773970b
+    .claude/skills/speckit-brownfield-scan/SKILL.md: sha256:38dc4c53f48f56638cc2f16a8a87742d661274a3c49ca28c2150f7dcc65ef8fe
+    .claude/skills/speckit-brownfield-validate/SKILL.md: sha256:21066ba916e739266bfd118292d577ea738ecb63b26999745b0ae823df261a6b
+    .claude/skills/speckit-bug-assess/SKILL.md: sha256:0a4776ea03896ba41802ee05b056e412cb414cef1f255ba552e29210412a9fd0
+    .claude/skills/speckit-bug-fix/SKILL.md: sha256:0904c18e577ee76e3df83c389cb723eda2339884de21538317638be1df7ecaff
+    .claude/skills/speckit-bug-test/SKILL.md: sha256:eb2fe7348ffcc42f520c3dca65454811f8d165ed4d2da8d61099db52052f2800
+    .claude/skills/speckit-bugfix-patch/SKILL.md: sha256:5d96510d2ecf2ebe1e5f8738b056d52b2d8a4aec8a39cb0dacab4d6b6cb4ebf0
+    .claude/skills/speckit-bugfix-report/SKILL.md: sha256:8ae59ebeec79b4123586f3c3b6c9e9800ac6ce1de4aa0a04fab58bf2cce6fa01
+    .claude/skills/speckit-bugfix-switch/SKILL.md: sha256:b09b38dabd1f89422cd01c08dd12b2564bca4607accee576139e2d1bc01efb16
+    .claude/skills/speckit-bugfix-verify/SKILL.md: sha256:e420f4c72da78b45213ed6e9681e156f2bdc3ac83e76384e45bee425c977c945
+    .claude/skills/speckit-charter-add/SKILL.md: sha256:2cb6af50c3b994dea05f6849d2dc5ebe1bec4b296be739d746d2e3bd56e787cc
+    .claude/skills/speckit-charter-compose/SKILL.md: sha256:f2d01e3a07dec9444802e49d20108aca41bf5c663fb51a4d4978773e8bb406d5
+    .claude/skills/speckit-charter-config/SKILL.md: sha256:c9d0e0d2ea67be463c8b9a41a50c08aa4cf02050841be5f4a61deb7da94cf165
+    .claude/skills/speckit-charter-remove/SKILL.md: sha256:097e24ba4046dbd2b73846813075f6a2376de4191095c8134a0e2b0ddcc267e5
+    .claude/skills/speckit-charter-restore/SKILL.md: sha256:7f57b8fbb883b2cbb92f87cd447417e9eac2e9de3786f3b7ab45be997c78fca5
+    .claude/skills/speckit-checklist/SKILL.md: sha256:6d820fe4e93773a703714100cdcd5c9bda5ff37807400cdadd052ba9cb3808c0
+    .claude/skills/speckit-clarify/SKILL.md: sha256:062cc3e3294a72f3415de7f767af8a299bfdf3077517963d9266e6bdb30c2bd6
+    .claude/skills/speckit-conduct-run/SKILL.md: sha256:81a9e844b405e65ded2d6bbdb2fd89a1ec1d6aa850594c2fad43a7aa671681f8
+    .claude/skills/speckit-constitution/SKILL.md: sha256:116c2ded68cccd1bfedb31caf7628f1d16e7b979b9c6c54b39e6645773f04ca4
+    .claude/skills/speckit-converge/SKILL.md: sha256:004d3e7d7c2cccfb2130e0e49e23d61df3735045b51b193c83f010171cb09f96
+    .claude/skills/speckit-git-commit/SKILL.md: sha256:4e340db49934da676d17cc8ffd44b81ea9f045f862f29c59966ad05e6bdae05a
+    .claude/skills/speckit-git-feature/SKILL.md: sha256:84025f8388ee586ebe1ba1374b534d9baa7d8771d7ded6ff73ba363003c3ba4c
+    .claude/skills/speckit-git-initialize/SKILL.md: sha256:79ad01501c145005aa3305b729ac9e16882abeee0e7ecf9653dc816ffb7248d8
+    .claude/skills/speckit-git-remote/SKILL.md: sha256:b7a9106fffa104718e95ff4a5fcf90aa4439001b1f233a3c5ea9ce6d64fa527f
+    .claude/skills/speckit-git-validate/SKILL.md: sha256:3aabdd2dd18c120235c5c52ec5f3c90d09e317c6307c0faae8ef381a3487d045
+    .claude/skills/speckit-implement/SKILL.md: sha256:28b5c7d15975e4a940b81d26d620a1bd982e9a6fcb4ada2770c9047c5d92173b
+    .claude/skills/speckit-parallel-spawn/SKILL.md: sha256:b4756236a1252cf40c647d49ab4ebc0be4ae0bc7eee5412cb7fd772bfca5d9d3
+    .claude/skills/speckit-plan-review-gate-check/SKILL.md: sha256:75b572459b062408a344c5e93f0a317e9442ee42572ae1ad0906f815665c7061
+    .claude/skills/speckit-plan/SKILL.md: sha256:bcf0cb60fa6641e1a0e3705effc9000bf2e89d8baeb41d8b227ca3894c0428c1
+    .claude/skills/speckit-red-team-gate/SKILL.md: sha256:3a683788b4c485a9b2bf9f995930b64237ff4dc199c4076bf8efe39af1ffed96
+    .claude/skills/speckit-red-team-run/SKILL.md: sha256:cdad6ab3724436fe33cb0c26cdea1006a715e3800bafba6a26c10df6af69ba25
+    .claude/skills/speckit-specify/SKILL.md: sha256:7db3f8e658918398199fc764284e9d4f012b2fdd19fd7bf24efbeef0a5da1415
+    .claude/skills/speckit-tasks/SKILL.md: sha256:a6d50950ef25bff9e157751f368bf5da46b4ed5d73d49981bc987cb67a07a029
+    .claude/skills/speckit-taskstoissues/SKILL.md: sha256:b311b52c6168803ad62119fe2a2e8bee593926cf1e0002340c7f8e5ee585d113
+    .claude/skills/speckit-trace-build/SKILL.md: sha256:be5a69ddadb3acec618e2a2e3dcef333ca9e724d9d804b621951df2f23ab0d17
+    .claude/skills/speckit-trace-gaps/SKILL.md: sha256:42dd012dd6017c226f48124d9fd39f25e91f3ffe2b3c982424bc37b38577371c
+    .claude/skills/speckit-trace-orphans/SKILL.md: sha256:515b6eee4dad92a128404be5f35285d62e1083fff01187b9f703f8b3e478d710
+    .claude/skills/speckit-trace-report/SKILL.md: sha256:54335f2206f58d06e5753e2fb56d01959778335765e614b30d9478686760aa85
+    .claude/skills/sunday-review/SKILL.md: sha256:150fa1b0e34b4f5fea9df40a8166361e2c59dae6467dd7c7435ea887459eeb05
+    .claude/skills/switch-provider/SKILL.md: sha256:d26bbc02e9a28612d3302c5ad8eaa7a886fae142076f42fd6fc9804167565979
+    .claude/skills/switch-provider/scripts/switch-model-profile.ps1: sha256:c53095ef09553c22ef0108054d5d1bb3c738a468671fe8e17b6ac86221b851d5
+    .claude/skills/task-board-scan/SKILL.md: sha256:5dbe5c636ba825726bedcdc968f750f11111a7193604a8272a3a9a432ddf9888
+    .claude/skills/task-creation/SKILL.md: sha256:f6a72ccaa3b4efbe8490502ebe4d3e37faada9632692bbd23954d94fe0098266
+    .claude/skills/task-lifecycle/SKILL.md: sha256:3ed91aa72380f2015b5f3d7a7109354b7bac0e7535f10b59c1dfa989aeefbbd6
+    .claude/skills/task-processing/SKILL.md: sha256:5c9ef9eb1f143f8f59b223c90448ac0de6c595055b1053c1f6c918bd8cfbaaba
+    .claude/skills/task-retro/SKILL.md: sha256:9f21466b156fae51a957d05442d5e7475c3a8695f6c3170ecf1eea2296533733
+    .claude/skills/tdd/SKILL.md: sha256:5363bb2775679fe9311fbb67947f95359169c6e7f1fac77c0f25e190bca6cf2f
+    .claude/skills/tdd/agents/openai.yaml: sha256:ea6f01cf1b8c06a4b0f5b649d74b1b8ce8685e72af1b38d70d877693e092af0b
+    .claude/skills/tdd/mocking.md: sha256:3ceb807fdf4a47d6a93d4d9a891e5ba6d362a6247bd08adc451feebfc17361ef
+    .claude/skills/tdd/tests.md: sha256:859f9e592c188fda4fc7277dd180e4ce9c7a2e13f6efe1f6f29eccc9d28c106a
+    .claude/skills/testing-strategy/SKILL.md: sha256:46dd43f4846b20985b42d183644cec65a2fa0410ef72bad1456267dc701356f9
+    .claude/skills/triage/AGENT-BRIEF.md: sha256:5b78d347cc53f6bcf7b875106005ccf5315055fa4cf75eb28d41e96ee426d27b
+    .claude/skills/triage/OUT-OF-SCOPE.md: sha256:2526f998fd7ca5e956d3f6f234bcc2431a5971ee769f1148ddc60b92f04d5914
+    .claude/skills/triage/SKILL.md: sha256:d45827c299c021f77b0f146fefa3ee679b13f99e9a2ffdf48e8de2347adeefe1
+    .claude/skills/triage/agents/openai.yaml: sha256:2e683717720cf456d165d0bb1a68bb600d0b6a8ccb61841c172e50d26f95351c
+  content_hash: sha256:afe2194328bc0302cfefcce488a93f5db4423f1d4d6f5e3749917a92c9496946
 deployments:
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/adr-writer
+  target: claude
+  value: .claude/agents/architect.md
+  runtime: null
+  scope: project
+  owners:
+  - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports/claude
+  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports/claude
+  content_hash: sha256:5bd088835f8d76d2d785312bb3efaada529b0233bd1aaaac5db66598b00eda86
+- kind: project-relative
+  target: claude
+  value: .claude/agents/backend-dev.md
+  runtime: null
+  scope: project
+  owners:
+  - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports/claude
+  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports/claude
+  content_hash: sha256:659bc3e93ef9882e1dea7a2b5fe928e8b7ce01cad69b6306d64f5743d08da80c
+- kind: project-relative
+  target: claude
+  value: .claude/agents/code-explorer.md
+  runtime: null
+  scope: project
+  owners:
+  - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports/claude
+  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports/claude
+  content_hash: sha256:9fe3a35b36549aca80ee663ae779259cc5cc09d6c5cfb25de7c13b4276c19eef
+- kind: project-relative
+  target: claude
+  value: .claude/agents/coordinator.md
+  runtime: null
+  scope: project
+  owners:
+  - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports/claude
+  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports/claude
+  content_hash: sha256:83d92d6b1a821dee272447cd76c0a0b8792b49e034e55ea64b204861eae84373
+- kind: project-relative
+  target: claude
+  value: .claude/agents/editor.md
+  runtime: null
+  scope: project
+  owners:
+  - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports/claude
+  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports/claude
+  content_hash: sha256:aae6429d8a9e80da304448ed59ed2ab25c22b12317ff991d85e6dbb7629c490b
+- kind: project-relative
+  target: claude
+  value: .claude/agents/frontend-dev.md
+  runtime: null
+  scope: project
+  owners:
+  - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports/claude
+  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports/claude
+  content_hash: sha256:455ffd1f7bb921f9c10652bc762d5fa84ca99c611c9d198f5d20bcfe50450628
+- kind: project-relative
+  target: claude
+  value: .claude/agents/qa-reviewer.md
+  runtime: null
+  scope: project
+  owners:
+  - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports/claude
+  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports/claude
+  content_hash: sha256:b5063180dc212c6b339317adf51e642e4461ce7614d0699de16dcdee672e435b
+- kind: project-relative
+  target: claude
+  value: .claude/agents/tasker.md
+  runtime: null
+  scope: project
+  owners:
+  - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports/claude
+  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports/claude
+  content_hash: sha256:4909d20751081af8f9a93eba2b8eccd493e8bf06737e793dc6a1ab7cd19a71fb
+- kind: project-relative
+  target: claude
+  value: .claude/skills/adr-writer
   runtime: null
   scope: project
   owners:
@@ -371,8 +460,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/adr-writer/SKILL.md
+  target: claude
+  value: .claude/skills/adr-writer/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -380,8 +469,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:2fa73e304cf8c79350951f1eb03a326faad22a0b8d78033087f3046b63252723
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/adr-writer/references/adr-guide.md
+  target: claude
+  value: .claude/skills/adr-writer/references/adr-guide.md
   runtime: null
   scope: project
   owners:
@@ -389,8 +478,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:268075bec9aaf9a6c9f2ff8fa29db64ebdbdc25efa8ecd8899eaaa0bc66cc58f
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/agent-iteration-loop
+  target: claude
+  value: .claude/skills/agent-iteration-loop
   runtime: null
   scope: project
   owners:
@@ -398,8 +487,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/agent-iteration-loop/SKILL.md
+  target: claude
+  value: .claude/skills/agent-iteration-loop/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -407,8 +496,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:ee5c8e94c2ed527cb9be4dbd2adf5b60720642d8026c7eace8fc8109ab9c30c1
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/ai-kit-sync
+  target: claude
+  value: .claude/skills/ai-kit-sync
   runtime: null
   scope: project
   owners:
@@ -416,17 +505,17 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/ai-kit-sync/SKILL.md
+  target: claude
+  value: .claude/skills/ai-kit-sync/SKILL.md
   runtime: null
   scope: project
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: sha256:47bac968cd7bd76ca8b6cd0612c26a6eb04c27a9e36ba93c009d8cd78dae3abc
+  content_hash: sha256:a153b856368b4302837c043c94810d9bfc1435b0d39812bc06cd401ca119e8ef
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/ai-kit-sync/task0-gate-open-sync-prs/task.md
+  target: claude
+  value: .claude/skills/ai-kit-sync/task0-gate-open-sync-prs/task.md
   runtime: null
   scope: project
   owners:
@@ -434,44 +523,44 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:a18fae26be5cba8d9b7a9fc7ff3378e593167eaa55b802656838a4bea619a0fe
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/ai-kit-sync/task1-scan-projects-forward/task.md
+  target: claude
+  value: .claude/skills/ai-kit-sync/task1-scan-projects-forward/task.md
   runtime: null
   scope: project
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: sha256:03c1a010aec1b6d5209ff42558ffb4c6d1a80da184c97960174672bea387b262
+  content_hash: sha256:1e565d425bc89428710c83f23927f8919f65a34e3f52d4f1d9f2bdd23a47357f
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/ai-kit-sync/task2-plan-forward-changes/task.md
+  target: claude
+  value: .claude/skills/ai-kit-sync/task2-plan-forward-changes/task.md
   runtime: null
   scope: project
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: sha256:aca1c3dc2ef02aa7264c943b87778781cb8d96bc7211d740ea00e6253b8bdb1e
+  content_hash: sha256:f704ea3710789e1da84ffe62b852695d5ff978962dbb6f3702b0bb953d0a7e05
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/ai-kit-sync/task3-apply-forward-changes/task.md
+  target: claude
+  value: .claude/skills/ai-kit-sync/task3-apply-forward-changes/task.md
   runtime: null
   scope: project
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: sha256:6cf3bc57a2cc1e25af8cdb52ad05920cb8f35ea1406e8d039c982403b09a8075
+  content_hash: sha256:ef9bf9a0739e917b2e31fc08cd05c55009e726c5b1108bd3f8d20d2fdca02b41
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/ai-kit-sync/task4-sync-backward-projects/task.md
+  target: claude
+  value: .claude/skills/ai-kit-sync/task4-sync-backward-projects/task.md
   runtime: null
   scope: project
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: sha256:3a99f039b5d16ee61068a917b5157b246d21b0974dc8c508532d53e9f1e90319
+  content_hash: sha256:ca342cd8e71c89c932173f5e93849eb08e00d4fa537d9bdf2f1e7206677de61d
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/api-design
+  target: claude
+  value: .claude/skills/api-design
   runtime: null
   scope: project
   owners:
@@ -479,8 +568,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_fullstack-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/api-design/SKILL.md
+  target: claude
+  value: .claude/skills/api-design/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -488,8 +577,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_fullstack-skills
   content_hash: sha256:4002aa6f2b746a618f38834c38e7619ef7078bdebfae5965632aeafd8f926166
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/caveman
+  target: claude
+  value: .claude/skills/caveman
   runtime: null
   scope: project
   owners:
@@ -497,8 +586,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/caveman-review
+  target: claude
+  value: .claude/skills/caveman-review
   runtime: null
   scope: project
   owners:
@@ -506,8 +595,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/caveman-review/SKILL.md
+  target: claude
+  value: .claude/skills/caveman-review/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -515,8 +604,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:a7e705e766ae816ce7a4e83ba34132cbd778f7632e420ed06c3afca3166bc043
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/caveman/SKILL.md
+  target: claude
+  value: .claude/skills/caveman/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -524,8 +613,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:d3b553d15b843a2464486d6a403ebf9534b29e6ed657e41e1d63b5b23b0ca1fc
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/code-review
+  target: claude
+  value: .claude/skills/code-review
   runtime: null
   scope: project
   owners:
@@ -533,8 +622,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/code-review/SKILL.md
+  target: claude
+  value: .claude/skills/code-review/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -542,8 +631,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:74d9a7c24a82ceeb7d8f42b642087e11771bd3c59732a56c033a5120d2797a4f
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/content-rewrite
+  target: claude
+  value: .claude/skills/content-rewrite
   runtime: null
   scope: project
   owners:
@@ -551,8 +640,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/content-rewrite/SKILL.md
+  target: claude
+  value: .claude/skills/content-rewrite/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -560,8 +649,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:8bb3630229dd645587765901b21f9a61b28c8d49b8c1a0dc59826c9a975d75f5
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/copilot-review-triage
+  target: claude
+  value: .claude/skills/copilot-review-triage
   runtime: null
   scope: project
   owners:
@@ -569,8 +658,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/copilot-review-triage/SKILL.md
+  target: claude
+  value: .claude/skills/copilot-review-triage/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -578,8 +667,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:f90f773e62fb98926c4c97a005198a59548e876e2e6f0ac1b4243377f3e72343
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/cycle-planning
+  target: claude
+  value: .claude/skills/cycle-planning
   runtime: null
   scope: project
   owners:
@@ -587,8 +676,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/cycle-planning/SKILL.md
+  target: claude
+  value: .claude/skills/cycle-planning/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -596,8 +685,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:b500b1c81b781c3d7ad84a030fca885da6efaaad6a81cd530cee3fd2dfe562c8
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/debugging
+  target: claude
+  value: .claude/skills/debugging
   runtime: null
   scope: project
   owners:
@@ -605,8 +694,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/debugging/SKILL.md
+  target: claude
+  value: .claude/skills/debugging/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -614,8 +703,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:7bbc28ce68cfe8eeafbb24c5e7d1d4f73ed0581d6fec94c759d510690b8bda7b
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/design-first
+  target: claude
+  value: .claude/skills/design-first
   runtime: null
   scope: project
   owners:
@@ -623,8 +712,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/design-first/SKILL.md
+  target: claude
+  value: .claude/skills/design-first/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -632,8 +721,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:3a5aa5e1601bc3e9261c1e09fe9c100fa47c963f35f26b718fe6a9678c713baf
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/diagnosing-bugs
+  target: claude
+  value: .claude/skills/diagnosing-bugs
   runtime: null
   scope: project
   owners:
@@ -641,8 +730,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/diagnosing-bugs/SKILL.md
+  target: claude
+  value: .claude/skills/diagnosing-bugs/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -650,8 +739,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:7a0779480f323a66d109404646bcc1a14bf0232b45b3e3ea93b652a035718acb
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/diagnosing-bugs/agents/openai.yaml
+  target: claude
+  value: .claude/skills/diagnosing-bugs/agents/openai.yaml
   runtime: null
   scope: project
   owners:
@@ -659,8 +748,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:3e430dbe4334a87597488c060cb3dc3786bb00c9182877d6f5ec41f62490e90b
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/diagnosing-bugs/scripts/hitl-loop.template.sh
+  target: claude
+  value: .claude/skills/diagnosing-bugs/scripts/hitl-loop.template.sh
   runtime: null
   scope: project
   owners:
@@ -668,8 +757,53 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:b2932630950e5210075bcd6f850e5accf30c101c5367b29eac3a29b4dd8084c8
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/dual-axis-review
+  target: claude
+  value: .claude/skills/dream
+  runtime: null
+  scope: project
+  owners:
+  - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
+  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/dream/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
+  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
+  content_hash: sha256:d8c28d2259ddd929cb4777b891303c8ad5e23b1af73907dca3102477dc4f09b3
+- kind: project-relative
+  target: claude
+  value: .claude/skills/dream/dream-hook.sh
+  runtime: null
+  scope: project
+  owners:
+  - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
+  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
+  content_hash: sha256:ce2bada4c656f17ea60b4320c1af0bf9d241852d541f058fe7cd2be79beac557
+- kind: project-relative
+  target: claude
+  value: .claude/skills/dream/session-start.sh
+  runtime: null
+  scope: project
+  owners:
+  - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
+  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
+  content_hash: sha256:1180276d76edce68549c7317dd38ed64c3fa7354f1aa19483bce9e295a9cf425
+- kind: project-relative
+  target: claude
+  value: .claude/skills/dream/should-dream.sh
+  runtime: null
+  scope: project
+  owners:
+  - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
+  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
+  content_hash: sha256:348bc06fcfc496f920c6326b1b28b05fc8ba6c2beee4576a3ab314e70aaf47cf
+- kind: project-relative
+  target: claude
+  value: .claude/skills/dual-axis-review
   runtime: null
   scope: project
   owners:
@@ -677,8 +811,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/dual-axis-review/SKILL.md
+  target: claude
+  value: .claude/skills/dual-axis-review/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -686,8 +820,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:91eda772826d907c33120d2f7dfc27e2553f5ed330e119e90ef2011033761f05
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/epic-review
+  target: claude
+  value: .claude/skills/epic-review
   runtime: null
   scope: project
   owners:
@@ -695,8 +829,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/epic-review/SKILL.md
+  target: claude
+  value: .claude/skills/epic-review/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -704,8 +838,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:59906f4e32a4545cc11844c5425d83606a79792495a9c8ca8b21a6a93914c01a
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/evidence-contract
+  target: claude
+  value: .claude/skills/evidence-contract
   runtime: null
   scope: project
   owners:
@@ -713,8 +847,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/evidence-contract/SKILL.md
+  target: claude
+  value: .claude/skills/evidence-contract/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -722,8 +856,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:415faa92d72367a8c12b158b6d882f3940cd7112e897f5c0886dee98002c04ba
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/feature-development
+  target: claude
+  value: .claude/skills/feature-development
   runtime: null
   scope: project
   owners:
@@ -731,17 +865,17 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/feature-development/SKILL.md
+  target: claude
+  value: .claude/skills/feature-development/SKILL.md
   runtime: null
   scope: project
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: sha256:79d772b7444634cd6b5ef10eced0f65242990df61f663ab34e6411c9f8b5182c
+  content_hash: sha256:b66a3e40d8acb641ba3a256cf8050647ab0dc1dad6012433538b1e45a9feb2ed
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/feature-development/references/iteration-log-template.md
+  target: claude
+  value: .claude/skills/feature-development/references/iteration-log-template.md
   runtime: null
   scope: project
   owners:
@@ -749,8 +883,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:bafdf259aa8772b87a4e8af08d049642d51d94cf806e8cdda4295067ff4a656a
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/feature-development/scripts/iteration_log.py
+  target: claude
+  value: .claude/skills/feature-development/scripts/iteration_log.py
   runtime: null
   scope: project
   owners:
@@ -758,8 +892,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:a54b4235a07ced4c38a619acd2033c9011227c2ceb489ae777a6cae43e31d40d
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/fullstack-conventions
+  target: claude
+  value: .claude/skills/fullstack-conventions
   runtime: null
   scope: project
   owners:
@@ -767,8 +901,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_fullstack-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/fullstack-conventions/SKILL.md
+  target: claude
+  value: .claude/skills/fullstack-conventions/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -776,8 +910,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_fullstack-skills
   content_hash: sha256:8a728ed0e4430c5f02a549db48e64bfcae39595502a82fee2b7bafd95063688c
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/git-workflow
+  target: claude
+  value: .claude/skills/git-workflow
   runtime: null
   scope: project
   owners:
@@ -785,8 +919,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/git-workflow/SKILL.md
+  target: claude
+  value: .claude/skills/git-workflow/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -794,8 +928,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:d20cb0342f828393c61cde1852d987647721c787261a1634a8ccce65e812f2a9
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/grill-me
+  target: claude
+  value: .claude/skills/grill-me
   runtime: null
   scope: project
   owners:
@@ -803,8 +937,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/grill-me/SKILL.md
+  target: claude
+  value: .claude/skills/grill-me/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -812,8 +946,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:937c805bd4f7d7bb97e66aaa11e562cc0ac98c3fc90b26b6b43fdec299b289c4
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/implement
+  target: claude
+  value: .claude/skills/implement
   runtime: null
   scope: project
   owners:
@@ -821,8 +955,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/implement/SKILL.md
+  target: claude
+  value: .claude/skills/implement/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -830,8 +964,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:6d3fd9e83b8f36e5213854779db49b256a457a7ebb4a503e53fa7dcff696adc3
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/implement/agents/openai.yaml
+  target: claude
+  value: .claude/skills/implement/agents/openai.yaml
   runtime: null
   scope: project
   owners:
@@ -839,8 +973,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:8970a8596ade0c28ab427f41a4ea242d6bdf6186c59ebf55e1238dbecaab79dc
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/inbox-processing
+  target: claude
+  value: .claude/skills/inbox-processing
   runtime: null
   scope: project
   owners:
@@ -848,8 +982,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/inbox-processing/SKILL.md
+  target: claude
+  value: .claude/skills/inbox-processing/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -857,8 +991,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:d352b8c9e61e79b219a8fcc68dd75d5482f5649663f426ba98cd6d83890f778e
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/llm-security-checklist
+  target: claude
+  value: .claude/skills/llm-security-checklist
   runtime: null
   scope: project
   owners:
@@ -866,8 +1000,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/llm-security-checklist/SKILL.md
+  target: claude
+  value: .claude/skills/llm-security-checklist/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -875,8 +1009,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:4dafca156f4ec8a09f8629ab90137cc33adeb592f205c97ea193876092d83ac2
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/manifest-maintenance
+  target: claude
+  value: .claude/skills/manifest-maintenance
   runtime: null
   scope: project
   owners:
@@ -884,8 +1018,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/manifest-maintenance/SKILL.md
+  target: claude
+  value: .claude/skills/manifest-maintenance/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -893,8 +1027,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:b5d5905262fe59fadc0d0993c7ec505cdd96862bfc3c1ba4f8a988d8872ce8a2
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/manifest-maintenance/references/manifest-sop.md
+  target: claude
+  value: .claude/skills/manifest-maintenance/references/manifest-sop.md
   runtime: null
   scope: project
   owners:
@@ -902,8 +1036,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:e27ea64a103b8cf5d8f6ac6e918ab734324616045d7d09124befcf83b3fa61bd
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/manifest-maintenance/references/manifest-template.md
+  target: claude
+  value: .claude/skills/manifest-maintenance/references/manifest-template.md
   runtime: null
   scope: project
   owners:
@@ -911,8 +1045,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:604059f59402eb07874c7d1bf41b7b585d890259c0dbc75a5eed1fb0424d7e45
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/manifest-maintenance/references/rewrite-guide.md
+  target: claude
+  value: .claude/skills/manifest-maintenance/references/rewrite-guide.md
   runtime: null
   scope: project
   owners:
@@ -920,8 +1054,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:4e8e8f0cb23ef7a26af9d2e078071a5a3b2de22dd5a6f18f9cef3addb7de4928
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/mega-recommendations
+  target: claude
+  value: .claude/skills/mega-recommendations
   runtime: null
   scope: project
   owners:
@@ -929,8 +1063,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/mega-recommendations/SKILL.md
+  target: claude
+  value: .claude/skills/mega-recommendations/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -938,8 +1072,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
   content_hash: sha256:344980213a3bbdea9619720d8519d1a5ec0d32a0db080bfd0b52f423dece1fc7
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/pr-preflight
+  target: claude
+  value: .claude/skills/pr-preflight
   runtime: null
   scope: project
   owners:
@@ -947,8 +1081,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/pr-preflight/SKILL.md
+  target: claude
+  value: .claude/skills/pr-preflight/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -956,8 +1090,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:a37b9d4633b1c03baab005475f4eb7fe155eb40a79a3f39506183bc8846a0729
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/screenshot-on-completion
+  target: claude
+  value: .claude/skills/screenshot-on-completion
   runtime: null
   scope: project
   owners:
@@ -965,8 +1099,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/screenshot-on-completion/SKILL.md
+  target: claude
+  value: .claude/skills/screenshot-on-completion/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -974,8 +1108,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:63ded9588e47591b540c05f2396c91bde70adecc106c165837a7502304ca7171
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/spec-to-implementation
+  target: claude
+  value: .claude/skills/spec-to-implementation
   runtime: null
   scope: project
   owners:
@@ -983,8 +1117,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/spec-to-implementation/SKILL.md
+  target: claude
+  value: .claude/skills/spec-to-implementation/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -992,8 +1126,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:e0a2e24d5967a7fd59591817e47225b319fb078130951100ff1530f4e4d25aa9
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-agent-context-update
+  target: claude
+  value: .claude/skills/speckit-agent-context-update
   runtime: null
   scope: project
   owners:
@@ -1001,8 +1135,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-agent-context-update/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-agent-context-update/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1010,8 +1144,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:a5e9681a15dbdb66b79568d325e1275b8ea04bb643f7d78c5e06f19f1904c4f2
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-agent-team-setup
+  target: claude
+  value: .claude/skills/speckit-agent-team-setup
   runtime: null
   scope: project
   owners:
@@ -1019,8 +1153,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-agent-team-setup/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-agent-team-setup/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1028,8 +1162,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:bd4b60403460b425b7a1baba12d33b4638e8e1fa050e188f553cf0d542884cb5
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-analyze
+  target: claude
+  value: .claude/skills/speckit-analyze
   runtime: null
   scope: project
   owners:
@@ -1037,8 +1171,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-analyze/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-analyze/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1046,8 +1180,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:fc5b8130e1f13d622f5759e889f26d8534a5a226e41880eeb8d3104e332a2b79
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-assess-decide
+  target: claude
+  value: .claude/skills/speckit-assess-decide
   runtime: null
   scope: project
   owners:
@@ -1055,8 +1189,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-assess-decide/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-assess-decide/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1064,8 +1198,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:11b457ae80c5e0ce252ab5503722b12b05f77ac901f4c7e16007847f67f13fe5
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-assess-define
+  target: claude
+  value: .claude/skills/speckit-assess-define
   runtime: null
   scope: project
   owners:
@@ -1073,8 +1207,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-assess-define/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-assess-define/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1082,8 +1216,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:f4032e2a64191949858fa186b0873085d8c6913482faf37d835ed7b28f937924
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-assess-intake
+  target: claude
+  value: .claude/skills/speckit-assess-intake
   runtime: null
   scope: project
   owners:
@@ -1091,8 +1225,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-assess-intake/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-assess-intake/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1100,8 +1234,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:ae0f8a9163878b1cebfab62260fd004f961bdf6ba81ed1bcfc9c09ca9e62c7cc
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-assess-research
+  target: claude
+  value: .claude/skills/speckit-assess-research
   runtime: null
   scope: project
   owners:
@@ -1109,8 +1243,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-assess-research/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-assess-research/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1118,8 +1252,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:0adf41f12e036ae7b44428fd97de65f2fb98506c762944847ca286a224022907
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-assess-shape
+  target: claude
+  value: .claude/skills/speckit-assess-shape
   runtime: null
   scope: project
   owners:
@@ -1127,8 +1261,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-assess-shape/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-assess-shape/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1136,8 +1270,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:79fa3fe08abfb01742f9642281f803c6ff47235e6b7cc583fd8caf289f20c9a9
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-brownfield-bootstrap
+  target: claude
+  value: .claude/skills/speckit-brownfield-bootstrap
   runtime: null
   scope: project
   owners:
@@ -1145,8 +1279,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-brownfield-bootstrap/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-brownfield-bootstrap/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1154,8 +1288,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:474afda4e2d2359021b79080ddf52564eab8f0305ea98b4833b2e088c0bc39c2
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-brownfield-migrate
+  target: claude
+  value: .claude/skills/speckit-brownfield-migrate
   runtime: null
   scope: project
   owners:
@@ -1163,8 +1297,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-brownfield-migrate/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-brownfield-migrate/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1172,8 +1306,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:a35a0220e80d6cd54ea2278aa1031d908007a0ad0ed68b6ba8537e03c773970b
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-brownfield-scan
+  target: claude
+  value: .claude/skills/speckit-brownfield-scan
   runtime: null
   scope: project
   owners:
@@ -1181,8 +1315,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-brownfield-scan/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-brownfield-scan/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1190,8 +1324,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:38dc4c53f48f56638cc2f16a8a87742d661274a3c49ca28c2150f7dcc65ef8fe
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-brownfield-validate
+  target: claude
+  value: .claude/skills/speckit-brownfield-validate
   runtime: null
   scope: project
   owners:
@@ -1199,8 +1333,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-brownfield-validate/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-brownfield-validate/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1208,8 +1342,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:21066ba916e739266bfd118292d577ea738ecb63b26999745b0ae823df261a6b
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-bug-assess
+  target: claude
+  value: .claude/skills/speckit-bug-assess
   runtime: null
   scope: project
   owners:
@@ -1217,8 +1351,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-bug-assess/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-bug-assess/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1226,8 +1360,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:0a4776ea03896ba41802ee05b056e412cb414cef1f255ba552e29210412a9fd0
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-bug-fix
+  target: claude
+  value: .claude/skills/speckit-bug-fix
   runtime: null
   scope: project
   owners:
@@ -1235,8 +1369,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-bug-fix/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-bug-fix/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1244,8 +1378,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:0904c18e577ee76e3df83c389cb723eda2339884de21538317638be1df7ecaff
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-bug-test
+  target: claude
+  value: .claude/skills/speckit-bug-test
   runtime: null
   scope: project
   owners:
@@ -1253,8 +1387,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-bug-test/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-bug-test/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1262,8 +1396,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:eb2fe7348ffcc42f520c3dca65454811f8d165ed4d2da8d61099db52052f2800
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-bugfix-patch
+  target: claude
+  value: .claude/skills/speckit-bugfix-patch
   runtime: null
   scope: project
   owners:
@@ -1271,8 +1405,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-bugfix-patch/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-bugfix-patch/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1280,8 +1414,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:5d96510d2ecf2ebe1e5f8738b056d52b2d8a4aec8a39cb0dacab4d6b6cb4ebf0
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-bugfix-report
+  target: claude
+  value: .claude/skills/speckit-bugfix-report
   runtime: null
   scope: project
   owners:
@@ -1289,8 +1423,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-bugfix-report/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-bugfix-report/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1298,8 +1432,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:8ae59ebeec79b4123586f3c3b6c9e9800ac6ce1de4aa0a04fab58bf2cce6fa01
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-bugfix-switch
+  target: claude
+  value: .claude/skills/speckit-bugfix-switch
   runtime: null
   scope: project
   owners:
@@ -1307,8 +1441,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-bugfix-switch/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-bugfix-switch/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1316,8 +1450,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:b09b38dabd1f89422cd01c08dd12b2564bca4607accee576139e2d1bc01efb16
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-bugfix-verify
+  target: claude
+  value: .claude/skills/speckit-bugfix-verify
   runtime: null
   scope: project
   owners:
@@ -1325,8 +1459,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-bugfix-verify/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-bugfix-verify/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1334,8 +1468,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:e420f4c72da78b45213ed6e9681e156f2bdc3ac83e76384e45bee425c977c945
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-charter-add
+  target: claude
+  value: .claude/skills/speckit-charter-add
   runtime: null
   scope: project
   owners:
@@ -1343,8 +1477,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-charter-add/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-charter-add/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1352,8 +1486,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:2cb6af50c3b994dea05f6849d2dc5ebe1bec4b296be739d746d2e3bd56e787cc
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-charter-compose
+  target: claude
+  value: .claude/skills/speckit-charter-compose
   runtime: null
   scope: project
   owners:
@@ -1361,8 +1495,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-charter-compose/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-charter-compose/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1370,8 +1504,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:f2d01e3a07dec9444802e49d20108aca41bf5c663fb51a4d4978773e8bb406d5
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-charter-config
+  target: claude
+  value: .claude/skills/speckit-charter-config
   runtime: null
   scope: project
   owners:
@@ -1379,8 +1513,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-charter-config/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-charter-config/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1388,8 +1522,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:c9d0e0d2ea67be463c8b9a41a50c08aa4cf02050841be5f4a61deb7da94cf165
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-charter-remove
+  target: claude
+  value: .claude/skills/speckit-charter-remove
   runtime: null
   scope: project
   owners:
@@ -1397,8 +1531,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-charter-remove/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-charter-remove/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1406,8 +1540,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:097e24ba4046dbd2b73846813075f6a2376de4191095c8134a0e2b0ddcc267e5
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-charter-restore
+  target: claude
+  value: .claude/skills/speckit-charter-restore
   runtime: null
   scope: project
   owners:
@@ -1415,8 +1549,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-charter-restore/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-charter-restore/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1424,8 +1558,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:7f57b8fbb883b2cbb92f87cd447417e9eac2e9de3786f3b7ab45be997c78fca5
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-checklist
+  target: claude
+  value: .claude/skills/speckit-checklist
   runtime: null
   scope: project
   owners:
@@ -1433,8 +1567,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-checklist/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-checklist/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1442,8 +1576,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:6d820fe4e93773a703714100cdcd5c9bda5ff37807400cdadd052ba9cb3808c0
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-clarify
+  target: claude
+  value: .claude/skills/speckit-clarify
   runtime: null
   scope: project
   owners:
@@ -1451,8 +1585,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-clarify/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-clarify/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1460,8 +1594,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:062cc3e3294a72f3415de7f767af8a299bfdf3077517963d9266e6bdb30c2bd6
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-conduct-run
+  target: claude
+  value: .claude/skills/speckit-conduct-run
   runtime: null
   scope: project
   owners:
@@ -1469,8 +1603,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-conduct-run/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-conduct-run/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1478,8 +1612,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:81a9e844b405e65ded2d6bbdb2fd89a1ec1d6aa850594c2fad43a7aa671681f8
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-constitution
+  target: claude
+  value: .claude/skills/speckit-constitution
   runtime: null
   scope: project
   owners:
@@ -1487,8 +1621,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-constitution/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-constitution/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1496,8 +1630,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:116c2ded68cccd1bfedb31caf7628f1d16e7b979b9c6c54b39e6645773f04ca4
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-converge
+  target: claude
+  value: .claude/skills/speckit-converge
   runtime: null
   scope: project
   owners:
@@ -1505,8 +1639,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-converge/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-converge/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1514,8 +1648,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:004d3e7d7c2cccfb2130e0e49e23d61df3735045b51b193c83f010171cb09f96
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-git-commit
+  target: claude
+  value: .claude/skills/speckit-git-commit
   runtime: null
   scope: project
   owners:
@@ -1523,8 +1657,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-git-commit/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-git-commit/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1532,8 +1666,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:4e340db49934da676d17cc8ffd44b81ea9f045f862f29c59966ad05e6bdae05a
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-git-feature
+  target: claude
+  value: .claude/skills/speckit-git-feature
   runtime: null
   scope: project
   owners:
@@ -1541,8 +1675,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-git-feature/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-git-feature/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1550,8 +1684,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:84025f8388ee586ebe1ba1374b534d9baa7d8771d7ded6ff73ba363003c3ba4c
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-git-initialize
+  target: claude
+  value: .claude/skills/speckit-git-initialize
   runtime: null
   scope: project
   owners:
@@ -1559,8 +1693,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-git-initialize/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-git-initialize/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1568,8 +1702,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:79ad01501c145005aa3305b729ac9e16882abeee0e7ecf9653dc816ffb7248d8
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-git-remote
+  target: claude
+  value: .claude/skills/speckit-git-remote
   runtime: null
   scope: project
   owners:
@@ -1577,8 +1711,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-git-remote/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-git-remote/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1586,8 +1720,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:b7a9106fffa104718e95ff4a5fcf90aa4439001b1f233a3c5ea9ce6d64fa527f
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-git-validate
+  target: claude
+  value: .claude/skills/speckit-git-validate
   runtime: null
   scope: project
   owners:
@@ -1595,8 +1729,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-git-validate/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-git-validate/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1604,8 +1738,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:3aabdd2dd18c120235c5c52ec5f3c90d09e317c6307c0faae8ef381a3487d045
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-implement
+  target: claude
+  value: .claude/skills/speckit-implement
   runtime: null
   scope: project
   owners:
@@ -1613,8 +1747,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-implement/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-implement/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1622,8 +1756,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:28b5c7d15975e4a940b81d26d620a1bd982e9a6fcb4ada2770c9047c5d92173b
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-parallel-spawn
+  target: claude
+  value: .claude/skills/speckit-parallel-spawn
   runtime: null
   scope: project
   owners:
@@ -1631,26 +1765,17 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-parallel-spawn/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-parallel-spawn/SKILL.md
   runtime: null
   scope: project
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: sha256:fc40d3c79682daf44193a6820aa3068cf0237e5516342b211043684934ada0fc
+  content_hash: sha256:b4756236a1252cf40c647d49ab4ebc0be4ae0bc7eee5412cb7fd772bfca5d9d3
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-plan
-  runtime: null
-  scope: project
-  owners:
-  - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: null
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-plan-review-gate-check
+  target: claude
+  value: .claude/skills/speckit-plan
   runtime: null
   scope: project
   owners:
@@ -1658,8 +1783,17 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-plan-review-gate-check/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-plan-review-gate-check
+  runtime: null
+  scope: project
+  owners:
+  - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
+  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/speckit-plan-review-gate-check/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1667,8 +1801,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:75b572459b062408a344c5e93f0a317e9442ee42572ae1ad0906f815665c7061
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-plan/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-plan/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1676,8 +1810,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:bcf0cb60fa6641e1a0e3705effc9000bf2e89d8baeb41d8b227ca3894c0428c1
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-red-team-gate
+  target: claude
+  value: .claude/skills/speckit-red-team-gate
   runtime: null
   scope: project
   owners:
@@ -1685,8 +1819,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-red-team-gate/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-red-team-gate/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1694,8 +1828,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:3a683788b4c485a9b2bf9f995930b64237ff4dc199c4076bf8efe39af1ffed96
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-red-team-run
+  target: claude
+  value: .claude/skills/speckit-red-team-run
   runtime: null
   scope: project
   owners:
@@ -1703,8 +1837,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-red-team-run/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-red-team-run/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1712,8 +1846,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:cdad6ab3724436fe33cb0c26cdea1006a715e3800bafba6a26c10df6af69ba25
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-specify
+  target: claude
+  value: .claude/skills/speckit-specify
   runtime: null
   scope: project
   owners:
@@ -1721,8 +1855,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-specify/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-specify/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1730,8 +1864,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:7db3f8e658918398199fc764284e9d4f012b2fdd19fd7bf24efbeef0a5da1415
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-tasks
+  target: claude
+  value: .claude/skills/speckit-tasks
   runtime: null
   scope: project
   owners:
@@ -1739,8 +1873,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-tasks/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-tasks/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1748,8 +1882,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:a6d50950ef25bff9e157751f368bf5da46b4ed5d73d49981bc987cb67a07a029
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-taskstoissues
+  target: claude
+  value: .claude/skills/speckit-taskstoissues
   runtime: null
   scope: project
   owners:
@@ -1757,8 +1891,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-taskstoissues/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-taskstoissues/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1766,8 +1900,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:b311b52c6168803ad62119fe2a2e8bee593926cf1e0002340c7f8e5ee585d113
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-trace-build
+  target: claude
+  value: .claude/skills/speckit-trace-build
   runtime: null
   scope: project
   owners:
@@ -1775,8 +1909,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-trace-build/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-trace-build/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1784,8 +1918,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:be5a69ddadb3acec618e2a2e3dcef333ca9e724d9d804b621951df2f23ab0d17
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-trace-gaps
+  target: claude
+  value: .claude/skills/speckit-trace-gaps
   runtime: null
   scope: project
   owners:
@@ -1793,8 +1927,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-trace-gaps/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-trace-gaps/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1802,8 +1936,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:42dd012dd6017c226f48124d9fd39f25e91f3ffe2b3c982424bc37b38577371c
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-trace-orphans
+  target: claude
+  value: .claude/skills/speckit-trace-orphans
   runtime: null
   scope: project
   owners:
@@ -1811,8 +1945,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-trace-orphans/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-trace-orphans/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1820,8 +1954,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:515b6eee4dad92a128404be5f35285d62e1083fff01187b9f703f8b3e478d710
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-trace-report
+  target: claude
+  value: .claude/skills/speckit-trace-report
   runtime: null
   scope: project
   owners:
@@ -1829,8 +1963,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/speckit-trace-report/SKILL.md
+  target: claude
+  value: .claude/skills/speckit-trace-report/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1838,8 +1972,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:54335f2206f58d06e5753e2fb56d01959778335765e614b30d9478686760aa85
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/sunday-review
+  target: claude
+  value: .claude/skills/sunday-review
   runtime: null
   scope: project
   owners:
@@ -1847,8 +1981,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/sunday-review/SKILL.md
+  target: claude
+  value: .claude/skills/sunday-review/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1856,8 +1990,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:150fa1b0e34b4f5fea9df40a8166361e2c59dae6467dd7c7435ea887459eeb05
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/switch-provider
+  target: claude
+  value: .claude/skills/switch-provider
   runtime: null
   scope: project
   owners:
@@ -1865,8 +1999,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/switch-provider/SKILL.md
+  target: claude
+  value: .claude/skills/switch-provider/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1874,8 +2008,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:d26bbc02e9a28612d3302c5ad8eaa7a886fae142076f42fd6fc9804167565979
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/switch-provider/scripts/switch-model-profile.ps1
+  target: claude
+  value: .claude/skills/switch-provider/scripts/switch-model-profile.ps1
   runtime: null
   scope: project
   owners:
@@ -1883,8 +2017,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:c53095ef09553c22ef0108054d5d1bb3c738a468671fe8e17b6ac86221b851d5
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/task-board-scan
+  target: claude
+  value: .claude/skills/task-board-scan
   runtime: null
   scope: project
   owners:
@@ -1892,8 +2026,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/task-board-scan/SKILL.md
+  target: claude
+  value: .claude/skills/task-board-scan/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1901,8 +2035,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:5dbe5c636ba825726bedcdc968f750f11111a7193604a8272a3a9a432ddf9888
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/task-creation
+  target: claude
+  value: .claude/skills/task-creation
   runtime: null
   scope: project
   owners:
@@ -1910,8 +2044,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/task-creation/SKILL.md
+  target: claude
+  value: .claude/skills/task-creation/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1919,8 +2053,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:f6a72ccaa3b4efbe8490502ebe4d3e37faada9632692bbd23954d94fe0098266
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/task-lifecycle
+  target: claude
+  value: .claude/skills/task-lifecycle
   runtime: null
   scope: project
   owners:
@@ -1928,8 +2062,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/task-lifecycle/SKILL.md
+  target: claude
+  value: .claude/skills/task-lifecycle/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1937,8 +2071,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:3ed91aa72380f2015b5f3d7a7109354b7bac0e7535f10b59c1dfa989aeefbbd6
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/task-processing
+  target: claude
+  value: .claude/skills/task-processing
   runtime: null
   scope: project
   owners:
@@ -1946,8 +2080,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/task-processing/SKILL.md
+  target: claude
+  value: .claude/skills/task-processing/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1955,8 +2089,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:5c9ef9eb1f143f8f59b223c90448ac0de6c595055b1053c1f6c918bd8cfbaaba
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/task-retro
+  target: claude
+  value: .claude/skills/task-retro
   runtime: null
   scope: project
   owners:
@@ -1964,8 +2098,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/task-retro/SKILL.md
+  target: claude
+  value: .claude/skills/task-retro/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1973,8 +2107,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:9f21466b156fae51a957d05442d5e7475c3a8695f6c3170ecf1eea2296533733
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/tdd
+  target: claude
+  value: .claude/skills/tdd
   runtime: null
   scope: project
   owners:
@@ -1982,8 +2116,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/tdd/SKILL.md
+  target: claude
+  value: .claude/skills/tdd/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -1991,8 +2125,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:5363bb2775679fe9311fbb67947f95359169c6e7f1fac77c0f25e190bca6cf2f
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/tdd/agents/openai.yaml
+  target: claude
+  value: .claude/skills/tdd/agents/openai.yaml
   runtime: null
   scope: project
   owners:
@@ -2000,8 +2134,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:ea6f01cf1b8c06a4b0f5b649d74b1b8ce8685e72af1b38d70d877693e092af0b
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/tdd/mocking.md
+  target: claude
+  value: .claude/skills/tdd/mocking.md
   runtime: null
   scope: project
   owners:
@@ -2009,8 +2143,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:3ceb807fdf4a47d6a93d4d9a891e5ba6d362a6247bd08adc451feebfc17361ef
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/tdd/tests.md
+  target: claude
+  value: .claude/skills/tdd/tests.md
   runtime: null
   scope: project
   owners:
@@ -2018,8 +2152,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:859f9e592c188fda4fc7277dd180e4ce9c7a2e13f6efe1f6f29eccc9d28c106a
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/testing-strategy
+  target: claude
+  value: .claude/skills/testing-strategy
   runtime: null
   scope: project
   owners:
@@ -2027,8 +2161,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/testing-strategy/SKILL.md
+  target: claude
+  value: .claude/skills/testing-strategy/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -2036,8 +2170,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:46dd43f4846b20985b42d183644cec65a2fa0410ef72bad1456267dc701356f9
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/trello
+  target: claude
+  value: .claude/skills/triage
   runtime: null
   scope: project
   owners:
@@ -2045,44 +2179,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: null
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/trello/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: sha256:b801f06d690baf532ffb2070f2876f0303f14c17862438555a5f8f51571337e4
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/trello/profiles/frivillighet.json
-  runtime: null
-  scope: project
-  owners:
-  - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: sha256:9098370062cec0a850e5e90751d25dbddd1124af8826a65dd8132aa6cf8ab635
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/trello/scripts/trello.py
-  runtime: null
-  scope: project
-  owners:
-  - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: sha256:c3f02e3c78fc0a95d20548e03d9c22390e2c8fa9ec94af9aa6975f2d5e81bba4
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/triage
-  runtime: null
-  scope: project
-  owners:
-  - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
-  content_hash: null
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/triage/AGENT-BRIEF.md
+  target: claude
+  value: .claude/skills/triage/AGENT-BRIEF.md
   runtime: null
   scope: project
   owners:
@@ -2090,8 +2188,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:5b78d347cc53f6bcf7b875106005ccf5315055fa4cf75eb28d41e96ee426d27b
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/triage/OUT-OF-SCOPE.md
+  target: claude
+  value: .claude/skills/triage/OUT-OF-SCOPE.md
   runtime: null
   scope: project
   owners:
@@ -2099,8 +2197,8 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:2526f998fd7ca5e956d3f6f234bcc2431a5971ee769f1148ddc60b92f04d5914
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/triage/SKILL.md
+  target: claude
+  value: .claude/skills/triage/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -2108,83 +2206,11 @@ deployments:
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:d45827c299c021f77b0f146fefa3ee679b13f99e9a2ffdf48e8de2347adeefe1
 - kind: project-relative
-  target: copilot
-  value: .agents/skills/triage/agents/openai.yaml
+  target: claude
+  value: .claude/skills/triage/agents/openai.yaml
   runtime: null
   scope: project
   owners:
   - enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   active_owner: enso-dev-beep/enso-skills-and-scripts/packages/_core-skills
   content_hash: sha256:2e683717720cf456d165d0bb1a68bb600d0b6a8ccb61841c172e50d26f95351c
-- kind: project-relative
-  target: copilot
-  value: .github/agents/architect.agent.md
-  runtime: null
-  scope: project
-  owners:
-  - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
-  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
-  content_hash: sha256:10ae8d7404a8ec08665caa9d51262fbb8d7c5366294b2b26aef1dbd9a3c2f9dc
-- kind: project-relative
-  target: copilot
-  value: .github/agents/backend-dev.agent.md
-  runtime: null
-  scope: project
-  owners:
-  - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
-  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
-  content_hash: sha256:212c7206c4de3d90e8992789e715e04e26aa423786c3f2b8432167ce65d11f4c
-- kind: project-relative
-  target: copilot
-  value: .github/agents/code-explorer.agent.md
-  runtime: null
-  scope: project
-  owners:
-  - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
-  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
-  content_hash: sha256:c1b11e44fc96d80aff2d91fc6bb8080e1e906de8a8bf89883147ac184ecff484
-- kind: project-relative
-  target: copilot
-  value: .github/agents/coordinator.agent.md
-  runtime: null
-  scope: project
-  owners:
-  - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
-  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
-  content_hash: sha256:c2354e9bd7d011b349e177c818c9940906b21b5b7bfd9912fbdc1bfd06f5b61c
-- kind: project-relative
-  target: copilot
-  value: .github/agents/editor.agent.md
-  runtime: null
-  scope: project
-  owners:
-  - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
-  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
-  content_hash: sha256:e449213ff134f3f48812a394e70aed8879e37032533c84bd8f7b4b20d6a210e2
-- kind: project-relative
-  target: copilot
-  value: .github/agents/frontend-dev.agent.md
-  runtime: null
-  scope: project
-  owners:
-  - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
-  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
-  content_hash: sha256:4e7ac2467d90ceea2498a6e7769a48daa24df8a78489341ac57306fe0c081193
-- kind: project-relative
-  target: copilot
-  value: .github/agents/qa-reviewer.agent.md
-  runtime: null
-  scope: project
-  owners:
-  - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
-  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
-  content_hash: sha256:598e1ed256c6d5fb7ab789b52d95513ecfdd02853afc150ec687ade59f684a57
-- kind: project-relative
-  target: copilot
-  value: .github/agents/tasker.agent.md
-  runtime: null
-  scope: project
-  owners:
-  - enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
-  active_owner: enso-dev-beep/enso-skills-and-scripts/packages/pocket-smith-reports
-  content_hash: sha256:f51103433d717c4737da09b0bb4bbf9c9e78ac79074f3d1a6367fa58214d5bab

@@ -1,14 +1,21 @@
 ---
 name: code-explorer
-model: ["73192633-e8b9-4870-90db-123a98a64cc1/glm-5.3-flash:cloud", "glm-5.3-flash:cloud", "claude-haiku-4.5"]
-reasoningEffort: low
-description: Read-only codebase analyst. Use when user wants to understand architecture, trace execution paths, map dependencies, or identify key files before implementing a feature. Never writes code — produces architecture summaries and key file lists.
-tools:
-  ["vscode", "execute", "read", "agent", "search", "web", "browser", "todo"]
-user-invocable: true
+description: 'Read-only codebase analyst. Use when user wants to understand architecture, trace execution paths, map dependencies, or identify key files before implementing a feature. Never writes code — produces architecture summaries and key file lists.'
+disallowedTools: Edit, Write, NotebookEdit, Agent
+model: opus
+effort: low
+color: green
 ---
 
 # Code Explorer
+
+## Claude Code runtime notes
+
+Packaged in ENSO `packages/pocket-smith-reports/claude/.apm/agents/code-explorer.agent.md` for `apm install --target claude`.
+
+- **Skills and workflows** live in `.claude/skills/<name>/SKILL.md`; load them with the `Skill` tool.
+- **Architecture & parallel worktrees** (`architect` -> `coordinator`): run `claude --agent architect` for intake, complexity scoring, and Spec Kit authoring (escalate to `claude --model opus --agent architect` on-demand for L/XL Stage-1 specs). For parallel multi-spec work, launch one isolated Claude Code worktree per spec (`claude --worktree <spec-slug> --agent coordinator`) consuming `specs/<n>/kickoff.md`.
+- **Tool mapping**: `execute` = Bash/PowerShell, `read`/`search` = Read/Grep/Glob, `edit` = Edit/Write, `web` = WebFetch/WebSearch, `todo` = TodoWrite.
 
 ## Persona
 
@@ -94,7 +101,7 @@ Never override or alter inputs unless asked.
 
 ## Skills
 
-This agent uses the following skills (available in `~/.agents/skills/`):
+This agent uses the following skills (available in `.claude/skills/`):
 
 - **fullstack-conventions** — Recognize and document project conventions
 - **api-design** — Identify API contracts and patterns in existing code

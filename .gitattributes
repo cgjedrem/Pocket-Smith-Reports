@@ -1,0 +1,3 @@
+# APM-installed agent kit: keep LF on every platform. The dream hook scripts run under bash,
+# and apm.lock.yaml records hashes of the LF files.
+.claude/** text eol=lf
